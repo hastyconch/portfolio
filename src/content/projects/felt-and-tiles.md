@@ -72,6 +72,11 @@ gallery:
         caption: 'The Atelier: card backs, faces and felt to earn.',
         shape: wide,
       }
+stats:
+  - { value: '7', label: 'interactive lessons per game' }
+  - { value: '3', label: 'computer opponents at the table' }
+  - { value: '3', label: 'difficulty levels' }
+  - { value: '~20', label: 'faan patterns in Mahjong scoring' }
 demo: mahjong
 accent: '#14532d'
 order: 2

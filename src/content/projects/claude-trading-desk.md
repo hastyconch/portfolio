@@ -54,6 +54,16 @@ engineering:
       title: 'Built by agents against a spec',
       body: 'A strategist session plus product, design and coding subagents, with the written spec as their contract. The build came with 166 engine tests and 32 dashboard tests.',
     }
+flow:
+  - Scout reads the news
+  - Strategist proposes a trade
+  - Skeptic can veto it
+  - Risk engine checks the order
+  - I approve it on my phone
+stats:
+  - { value: '4', label: 'Claude agents on the desk' }
+  - { value: '1 tap', label: 'to approve each real order' }
+  - { value: '4', label: 'orders a day, at most' }
 demo: none
 accent: '#0f4c4d'
 order: 6

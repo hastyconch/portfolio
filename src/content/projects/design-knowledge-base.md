@@ -54,6 +54,8 @@ gallery:
         caption: 'Detector rules.',
         shape: wide,
       }
+stats:
+  - { value: '13', label: 'open-source design sources distilled into one map' }
 demo: none
 accent: '#1d4e89'
 order: 5

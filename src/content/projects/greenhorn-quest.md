@@ -77,6 +77,11 @@ gallery:
         caption: 'Lord Maldrek, who knows he is the final boss.',
         shape: full,
       }
+stats:
+  - { value: '10 to 15 min', label: 'to play through' }
+  - { value: '0', label: 'frames dropped in 600, at the busiest spots' }
+  - { value: '12 MB', label: 'download' }
+  - { value: '114', label: 'merged pull requests' }
 demo: none
 accent: '#2d6a4f'
 order: 1

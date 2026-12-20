@@ -41,14 +41,12 @@ test.describe('projects show real screens', () => {
   test('live sites link out; the trading desk shows no live link', async ({ page }) => {
     await page.goto('/');
     const live = page.locator('#rail .pc-live a');
-    await expect(live).toHaveText([
-      /Visit the live site/,
-      /Visit the live site/,
-      /Visit the live site/,
-      /Visit the live site/,
-    ]);
-    for (const a of await live.all())
+    await expect(live).toHaveText([/Play it/, /Play it/, /Open it/, /Open it/]);
+    for (const a of await live.all()) {
       await expect(a).toHaveAttribute('href', /^https:\/\/[a-z-]+\.pages\.dev$/);
+      await expect(a).toHaveAttribute('target', '_blank');
+      await expect(a).toHaveAttribute('rel', /noopener/);
+    }
     for (const slug of [
       'greenhorn-quest',
       'felt-and-tiles',
@@ -56,13 +54,13 @@ test.describe('projects show real screens', () => {
       'design-knowledge-base',
     ]) {
       await page.goto(`/projects/${slug}/`);
-      await expect(page.getByRole('link', { name: /Visit the live site/ })).toHaveAttribute(
-        'href',
-        `https://${slug}.pages.dev`,
+      await expect(page.locator('.cs-cta-a')).toHaveText(
+        slug.endsWith('knowledge-base') ? /Open it/ : /Play it/,
       );
+      await expect(page.locator('.cs-cta-a')).toHaveAttribute('href', `https://${slug}.pages.dev`);
     }
     await page.goto('/projects/claude-trading-desk/');
-    await expect(page.getByRole('link', { name: /Visit the live site/ })).toHaveCount(0);
+    await expect(page.locator('.cs-cta-a')).toHaveCount(0);
     await expect(page.locator('.cs-hero .pa-mark')).toHaveCount(1);
     await expect(page.locator('main')).not.toContainText(/coming|placeholder/i);
   });
@@ -77,8 +75,8 @@ test.describe('projects show real screens', () => {
         .poll(() => hero.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0))
         .toBe(true);
 
-      const gallery = page.locator('#gallery .cs-gal img');
-      const pixelArt = (await page.locator('#gallery .cs-gal-game').count()) > 0;
+      const gallery = page.locator('.cs-shot img');
+      const pixelArt = (await page.locator('.cs-shot-game').count()) > 0;
       const count = await gallery.count();
       expect(count).toBeGreaterThanOrEqual(2);
       expect(count).toBeLessThanOrEqual(5);
@@ -93,7 +91,7 @@ test.describe('projects show real screens', () => {
           .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
           .toBe(true);
       }
-      await expect(page.locator('#gallery figcaption')).toHaveCount(count);
+      await expect(page.locator('.cs-shot figcaption')).toHaveCount(count);
     });
   }
 });
@@ -309,7 +307,7 @@ test('the trading desk case study is honest about what it is', async ({ page }) 
   await expect(page.locator('.cs-problem')).toContainText('real money');
   await expect(page.locator('.cs-problem')).toContainText('approve every order');
   // The live site is behind a sign-in: no link out.
-  await expect(page.getByRole('link', { name: /visit the live site/i })).toHaveCount(0);
+  await expect(page.locator('.cs-cta-a')).toHaveCount(0);
   await expect(page.locator('.cs-planned li').first()).toBeVisible();
   await expect(page.locator('.cs-roadmap')).toContainText('Planned');
 });

@@ -103,6 +103,13 @@ const projects = defineCollection({
           ),
         })
         .optional(),
+      // No screenshot: the steps of how it works, drawn in place of the cover (3 to 6, short).
+      flow: z.array(z.string()).min(3).max(6).optional(),
+      // Headline numbers, each one already stated in the project's own copy or its sources.
+      stats: z
+        .array(z.object({ value: z.string(), label: z.string() }))
+        .max(4)
+        .optional(),
       status,
     }),
 });

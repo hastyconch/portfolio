@@ -11,7 +11,7 @@ const { profile, music, projects, songs, features } = await getSiteContent();
 ---
 
 <Shell home description={profile.headline}>
-  <Hero profile={profile} />
+  <Hero profile={profile} projects={projects} />
   <Projects projects={projects} />
   <Music songs={songs} features={features} music={music} />
   <p class="home-more ln-wrap">
