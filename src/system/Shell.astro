@@ -21,6 +21,8 @@ interface Props {
   home?: boolean;
   /** false where no display-font text is in the first paint, so the font doesn't race the LCP image */
   preloadDisplay?: boolean;
+  /** false where an image is the LCP, so the body font doesn't compete with it for bandwidth */
+  preloadBody?: boolean;
   noindex?: boolean;
   /** a case study's project id, for the header's crumb, stepper and jump list */
   project?: string;
@@ -32,6 +34,7 @@ const {
   noindex = false,
   project,
   preloadDisplay = true,
+  preloadBody = true,
 } = Astro.props;
 const { profile, projects } = await getSiteContent();
 // The section a deep page belongs to: its nav link is marked and its crumb shown.
@@ -59,7 +62,9 @@ const fullTitle = title ? `${title} · ${profile.name}` : `${profile.name} · ${
   {preloadDisplay && (
     <link slot="head" rel="preload" href={bricolageFont} as="font" type="font/woff2" crossorigin />
   )}
-  <link slot="head" rel="preload" href={dmSansFont} as="font" type="font/woff2" crossorigin />
+  {preloadBody && (
+    <link slot="head" rel="preload" href={dmSansFont} as="font" type="font/woff2" crossorigin />
+  )}
   {project && <link slot="head" rel="expect" href="#cs-art" blocking="render" />}
   <script slot="head" is:inline define:vars={{ order }}>
     const at = (u) => new URL(u, location.href).pathname;

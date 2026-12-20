@@ -670,21 +670,25 @@ test('work phone items are short and show a preview', async ({ page, isMobile })
   await page.goto('/work');
   const items = page.locator('#work .wk-live');
   await expect(items).toHaveCount(4);
+  // Far below the first screen, the last preview hasn't started loading.
+  await expect(items.last().locator('.wk-shot')).toHaveAttribute('data-defer', '');
   for (const [i, item] of (await items.all()).entries()) {
     const height = await item.evaluate((li) => li.getBoundingClientRect().height);
     expect(height, `item ${i + 1} at 375 x 812`).toBeLessThanOrEqual(480);
-    // The still: a real image with its size and a description, lazy, of its app.
+    // The still: a real image with its size and a description, of its app. The first is the
+    // page's largest paint and loads at once; the rest wait until the reader nears them.
     const img = item.locator('.wk-shot img');
     await expect(img).toHaveCount(1);
     await expect(img).toHaveAttribute('width', /\d+/);
     await expect(img).toHaveAttribute('height', /\d+/);
-    await expect(img).toHaveAttribute('loading', 'lazy');
+    if (i === 0) await expect(img).toHaveAttribute('fetchpriority', 'high');
+    else await expect(img).not.toHaveAttribute('fetchpriority', 'high');
     expect((await img.getAttribute('alt'))!.length, 'a descriptive alt').toBeGreaterThan(30);
     await img.scrollIntoViewIfNeeded();
     await expect(img).toBeVisible();
     await expect
       .poll(() => img.evaluate((m: HTMLImageElement) => m.naturalWidth))
-      .toBeGreaterThan(0);
+      .toBeGreaterThan(1);
     const box = (await img.boundingBox())!;
     expect(box.height, 'about 200px tall').toBeGreaterThanOrEqual(180);
     expect(box.height).toBeLessThanOrEqual(260);

@@ -105,6 +105,18 @@ const darkSrcset = Object.fromEntries(
       ]),
   ),
 ) as Record<string, string>;
+// The first preview is the page's largest paint. The rest wait until the reader nears them:
+// native lazy-loading starts them at once on phones (they sit within its 1250px margin), and their
+// bytes then slow that first paint. A script swaps in the real srcset; <noscript> covers no-JS.
+const lightShot = Object.fromEntries(
+  await Promise.all(
+    Object.entries(SHOT).map(async ([k, s]) => [
+      k,
+      await getImage({ src: s.src, widths: SHOT_WIDTHS, quality: 70 }),
+    ]),
+  ),
+) as Record<string, Awaited<ReturnType<typeof getImage>>>;
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const others = work.filter((w) => w.data.demo === 'none');
 ---
 
@@ -113,7 +125,7 @@ const others = work.filter((w) => w.data.demo === 'none');
     <SideHead title="Work" id="work-h" lead={lead} layout="aside" />
 
     <ol class="wk-list">
-      {featured.map((w) => {
+      {featured.map((w, i) => {
         const d = w.data;
         const hid = `work-${w.id}`;
         const live = LIVE.has(d.demo);
@@ -140,7 +152,7 @@ const others = work.filter((w) => w.data.demo === 'none');
                 </p>
               </div>
 
-              {shot && (
+              {shot && i === 0 && (
                 <picture class="wk-shot" data-wk-shot>
                   {darkSrcset[d.demo] && (
                     <source
@@ -156,9 +168,43 @@ const others = work.filter((w) => w.data.demo === 'none');
                     widths={SHOT_WIDTHS}
                     sizes={SHOT_SIZES}
                     quality={70}
-                    loading="lazy"
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    fetchpriority={i === 0 ? 'high' : 'auto'}
                     decoding="async"
                   />
+                </picture>
+              )}
+              {shot && i > 0 && (
+                <picture class="wk-shot" data-wk-shot data-defer>
+                  {darkSrcset[d.demo] && (
+                    <source
+                      media="(prefers-color-scheme: dark)"
+                      data-srcset={darkSrcset[d.demo]}
+                      sizes={SHOT_SIZES}
+                      type="image/webp"
+                    />
+                  )}
+                  <img
+                    src={BLANK}
+                    data-src={lightShot[d.demo].src}
+                    data-srcset={lightShot[d.demo].srcSet.attribute}
+                    sizes={SHOT_SIZES}
+                    width={shot.src.width}
+                    height={shot.src.height}
+                    alt={shot.alt}
+                    decoding="async"
+                  />
+                  <noscript>
+                    <img
+                      src={lightShot[d.demo].src}
+                      srcset={lightShot[d.demo].srcSet.attribute}
+                      sizes={SHOT_SIZES}
+                      width={shot.src.width}
+                      height={shot.src.height}
+                      alt={shot.alt}
+                      decoding="async"
+                    />
+                  </noscript>
                 </picture>
               )}
 
@@ -310,6 +356,35 @@ const others = work.filter((w) => w.data.demo === 'none');
 
 <script>
   import './work-paging';
+
+  // Deferred previews (see lightShot above): load each one as it nears the viewport.
+  const deferred = [...document.querySelectorAll<HTMLElement>('[data-defer]')];
+  const load = (pic: HTMLElement) => {
+    pic.querySelectorAll<HTMLSourceElement | HTMLImageElement>('[data-srcset]').forEach((el) => {
+      el.srcset = el.dataset.srcset ?? '';
+      el.removeAttribute('data-srcset');
+    });
+    const img = pic.querySelector<HTMLImageElement>(':scope > img[data-src]');
+    if (img) {
+      img.src = img.dataset.src ?? img.src;
+      img.removeAttribute('data-src');
+    }
+    pic.removeAttribute('data-defer');
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          io.unobserve(e.target);
+          load(e.target as HTMLElement);
+        }),
+      { rootMargin: '300px 0px' },
+    );
+    deferred.forEach((p) => io.observe(p));
+  } else {
+    deferred.forEach(load);
+  }
 
   // The phone "Try the demo" toggle (WO-032). Opening shows the demo, so client:visible hydrates
   // it as it comes into view, and moves focus to the demo's own group (the only group: the
