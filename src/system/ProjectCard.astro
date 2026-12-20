@@ -6,6 +6,7 @@
 // WO-019: the art carries `data-art`, so a navigation to the case study can name it for the
 // card-to-hero morph (a cross-document view transition; see Shell.astro).
 import type { ImageMetadata } from 'astro';
+import DeferredShot from './DeferredShot.astro';
 import { Image, getImage } from 'astro:assets';
 import type { Project } from '../lib/content';
 
@@ -69,7 +70,7 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
           />
         </picture>
       ) : shot ? (
-        <Image
+        <DeferredShot
           src={shot}
           alt=""
           widths={frame === 'phone' ? [120, 240] : frame === 'game' ? [400, 800] : [320, 640]}
@@ -80,8 +81,7 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
                 ? '(min-width: 900px) 244px, 108px'
                 : '(min-width: 900px) 302px, 133px'
           }
-          loading="lazy"
-          decoding="async"
+          quality={70}
         />
       ) : d.flow ? (
         <ol class="pa-flow" aria-hidden="true">

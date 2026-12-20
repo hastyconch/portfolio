@@ -10,7 +10,7 @@
 import type { Music, Song } from '../lib/content';
 import SongArt from './SongArt.astro';
 import Players from './Players.astro';
-import { Image } from 'astro:assets';
+import DeferredShot from './DeferredShot.astro';
 import { voice, album, hasPage } from '../lib/music';
 import albumCover from '../assets/music/im-artificial.jpg';
 
@@ -42,15 +42,14 @@ const [lead, ...story] = music.story.map(say);
     </header>
 
     <div class="mu-album">
-      <Image
-        class="mu-album-art"
-        src={albumCover}
-        alt="Cover art for the album I'm Artificial."
-        widths={[240, 480]}
-        sizes="(min-width: 760px) 240px, 160px"
-        loading="lazy"
-        decoding="async"
-      />
+      <span class="mu-album-art">
+        <DeferredShot
+          src={albumCover}
+          alt="Cover art for the album I'm Artificial."
+          widths={[240, 480]}
+          sizes="(min-width: 760px) 240px, 160px"
+        />
+      </span>
       <div class="mu-album-text">
         <p class="label">Album · 10 tracks</p>
         <h3 class="mu-album-t">{album.title}</h3>
@@ -100,14 +99,11 @@ const [lead, ...story] = music.story.map(say);
             </span>
             <span class:list={['mu-tab-art', s.data.art && 'has-art']} aria-hidden="true">
               {s.data.art && (
-                <Image
-                  class="mu-tab-img"
+                <DeferredShot
                   src={s.data.art}
                   alt=""
                   widths={[80, 160]}
                   sizes="(min-width: 900px) 40px, 80px"
-                  loading="lazy"
-                  decoding="async"
                 />
               )}
             </span>
@@ -233,14 +229,7 @@ const [lead, ...story] = music.story.map(say);
             >
               <span class="mu-feat-art" aria-hidden="true">
                 {f.data.art && (
-                  <Image
-                    src={f.data.art}
-                    alt=""
-                    widths={[120, 240]}
-                    sizes="120px"
-                    loading="lazy"
-                    decoding="async"
-                  />
+                  <DeferredShot src={f.data.art} alt="" widths={[120, 240]} sizes="120px" />
                 )}
               </span>
               <div class="mu-feat-text">
@@ -418,12 +407,19 @@ const [lead, ...story] = music.story.map(say);
     margin-bottom: var(--rhythm-head);
   }
   .mu-album-art {
+    display: block;
+    overflow: hidden;
     width: 160px;
     height: 160px;
-    object-fit: cover;
     border-radius: var(--radius-2);
     box-shadow: 0 0 0 1px var(--ln-rule);
     background: var(--ln-bg-3);
+  }
+  .mu-album-art :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
   .mu-album-text {
     display: grid;
@@ -598,7 +594,7 @@ const [lead, ...story] = music.story.map(say);
         color-mix(in oklab, var(--c1) 45%, #000) 100%
       );
   }
-  .mu-tab-art :global(.mu-tab-img) {
+  .mu-tab-art :global(img) {
     position: absolute;
     inset: 0;
     width: 100%;

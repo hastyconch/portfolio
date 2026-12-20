@@ -4,6 +4,7 @@
 import type { Project } from '../lib/content';
 import Shell from './Shell.astro';
 import { Image } from 'astro:assets';
+import DeferredShot from './DeferredShot.astro';
 import type { ImageMetadata } from 'astro';
 
 interface Props {
@@ -65,7 +66,15 @@ const contents = [
 ];
 ---
 
-<Shell title={`${d.title} · case study`} description={d.tagline} project={project.id}>
+<!-- With a cover screenshot, the cover is the largest paint: the fonts load without a preload so
+     they don't take its bandwidth. -->
+<Shell
+  title={`${d.title} · case study`}
+  description={d.tagline}
+  project={project.id}
+  preloadDisplay={!heroShot}
+  preloadBody={!heroShot}
+>
   <article class="cs" style={`--art: ${d.accent}; --bd: ${cover?.backdrop ?? d.accent}`}>
     <header class="cs-head">
       <div class="ln-wrap cs-head-grid">
@@ -96,13 +105,13 @@ const contents = [
                   <Image
                     src={heroShot}
                     alt={cover?.alt ?? ''}
-                    widths={frame === 'phone' ? [280, 480] : [720, 1280]}
+                    widths={frame === 'phone' ? [280, 480] : [640, 720, 1280]}
                     sizes={
                       frame === 'phone'
                         ? '(min-width: 1000px) 240px, 60vw'
                         : '(min-width: 1000px) 520px, calc(100vw - 4rem)'
                     }
-                    quality={60}
+                    quality={55}
                     loading="eager"
                     fetchpriority="high"
                     decoding="async"
@@ -221,26 +230,12 @@ const contents = [
                 { 'cs-shot-game': isGame },
               ]}
             >
-              {isGame ? (
-                <img
-                  src={shotAfter('problem')!.g.src!.src}
-                  width={shotAfter('problem')!.g.src!.width}
-                  height={shotAfter('problem')!.g.src!.height}
-                  alt={shotAfter('problem')!.g.alt}
-                  loading="lazy"
-                  decoding="async"
-                />
-              ) : (
-                <Image
-                  src={shotAfter('problem')!.g.src!}
-                  alt={shotAfter('problem')!.g.alt}
-                  widths={[720, 1440]}
-                  sizes={shotSizes}
-                  quality={70}
-                  loading="lazy"
-                  decoding="async"
-                />
-              )}
+              <DeferredShot
+                src={shotAfter('problem')!.g.src!}
+                alt={shotAfter('problem')!.g.alt}
+                sizes={shotSizes}
+                game={isGame}
+              />
               <figcaption>{shotAfter('problem')!.g.caption}</figcaption>
             </figure>
           </div>
@@ -274,26 +269,12 @@ const contents = [
                 { 'cs-shot-game': isGame },
               ]}
             >
-              {isGame ? (
-                <img
-                  src={shotAfter('features')!.g.src!.src}
-                  width={shotAfter('features')!.g.src!.width}
-                  height={shotAfter('features')!.g.src!.height}
-                  alt={shotAfter('features')!.g.alt}
-                  loading="lazy"
-                  decoding="async"
-                />
-              ) : (
-                <Image
-                  src={shotAfter('features')!.g.src!}
-                  alt={shotAfter('features')!.g.alt}
-                  widths={[720, 1440]}
-                  sizes={shotSizes}
-                  quality={70}
-                  loading="lazy"
-                  decoding="async"
-                />
-              )}
+              <DeferredShot
+                src={shotAfter('features')!.g.src!}
+                alt={shotAfter('features')!.g.alt}
+                sizes={shotSizes}
+                game={isGame}
+              />
               <figcaption>{shotAfter('features')!.g.caption}</figcaption>
             </figure>
           </div>
@@ -333,26 +314,12 @@ const contents = [
                 { 'cs-shot-game': isGame },
               ]}
             >
-              {isGame ? (
-                <img
-                  src={shotAfter('roadmap')!.g.src!.src}
-                  width={shotAfter('roadmap')!.g.src!.width}
-                  height={shotAfter('roadmap')!.g.src!.height}
-                  alt={shotAfter('roadmap')!.g.alt}
-                  loading="lazy"
-                  decoding="async"
-                />
-              ) : (
-                <Image
-                  src={shotAfter('roadmap')!.g.src!}
-                  alt={shotAfter('roadmap')!.g.alt}
-                  widths={[720, 1440]}
-                  sizes={shotSizes}
-                  quality={70}
-                  loading="lazy"
-                  decoding="async"
-                />
-              )}
+              <DeferredShot
+                src={shotAfter('roadmap')!.g.src!}
+                alt={shotAfter('roadmap')!.g.alt}
+                sizes={shotSizes}
+                game={isGame}
+              />
               <figcaption>{shotAfter('roadmap')!.g.caption}</figcaption>
             </figure>
           </div>
@@ -399,26 +366,12 @@ const contents = [
                 { 'cs-shot-game': isGame },
               ]}
             >
-              {isGame ? (
-                <img
-                  src={shotAfter('stack')!.g.src!.src}
-                  width={shotAfter('stack')!.g.src!.width}
-                  height={shotAfter('stack')!.g.src!.height}
-                  alt={shotAfter('stack')!.g.alt}
-                  loading="lazy"
-                  decoding="async"
-                />
-              ) : (
-                <Image
-                  src={shotAfter('stack')!.g.src!}
-                  alt={shotAfter('stack')!.g.alt}
-                  widths={[720, 1440]}
-                  sizes={shotSizes}
-                  quality={70}
-                  loading="lazy"
-                  decoding="async"
-                />
-              )}
+              <DeferredShot
+                src={shotAfter('stack')!.g.src!}
+                alt={shotAfter('stack')!.g.alt}
+                sizes={shotSizes}
+                game={isGame}
+              />
               <figcaption>{shotAfter('stack')!.g.caption}</figcaption>
             </figure>
           </div>
@@ -455,26 +408,12 @@ const contents = [
                 { 'cs-shot-game': isGame },
               ]}
             >
-              {isGame ? (
-                <img
-                  src={shotAfter('notes')!.g.src!.src}
-                  width={shotAfter('notes')!.g.src!.width}
-                  height={shotAfter('notes')!.g.src!.height}
-                  alt={shotAfter('notes')!.g.alt}
-                  loading="lazy"
-                  decoding="async"
-                />
-              ) : (
-                <Image
-                  src={shotAfter('notes')!.g.src!}
-                  alt={shotAfter('notes')!.g.alt}
-                  widths={[720, 1440]}
-                  sizes={shotSizes}
-                  quality={70}
-                  loading="lazy"
-                  decoding="async"
-                />
-              )}
+              <DeferredShot
+                src={shotAfter('notes')!.g.src!}
+                alt={shotAfter('notes')!.g.alt}
+                sizes={shotSizes}
+                game={isGame}
+              />
               <figcaption>{shotAfter('notes')!.g.caption}</figcaption>
             </figure>
           </div>

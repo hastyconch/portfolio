@@ -23,7 +23,7 @@
 // Phase 16: proof under the pitch. A strip of the first three projects' real screens, each
 // linking to its case study, so the work is on the first screen before any scrolling.
 import type { ImageMetadata } from 'astro';
-import { Image } from 'astro:assets';
+import DeferredShot from './DeferredShot.astro';
 import type { Profile, Project } from '../lib/content';
 
 interface Props {
@@ -82,13 +82,11 @@ const contacts = ['email', 'linkedin'].flatMap((k) =>
           <li>
             <a class="proof-link" href={`/projects/${p.id}/`}>
               <span class="proof-art" style={`--ac: ${p.data.accent}`} aria-hidden="true">
-                <Image
+                <DeferredShot
                   src={shot!}
                   alt=""
                   widths={[160, 320]}
                   sizes="(min-width: 600px) 150px, 100px"
-                  loading="lazy"
-                  decoding="async"
                 />
               </span>
               <span class="proof-title">{p.data.title}</span>
@@ -326,6 +324,22 @@ const contacts = ['email', 'linkedin'].flatMap((k) =>
     /* name and pitch first, the cover under them */
     .hero-notes {
       order: -1;
+    }
+    /* the strip as one line per project, no thumbnails: they would share the first paint's
+       bandwidth with the cover (hidden images never load, see DeferredShot) */
+    .proof {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2);
+    }
+    .proof-art {
+      display: none;
+    }
+    .proof-link {
+      grid-auto-flow: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--ln-rule);
     }
   }
   @media (max-width: 759.98px) {

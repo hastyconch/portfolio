@@ -30,11 +30,12 @@ test.describe('projects show real screens', () => {
       await expect(card.locator('a.pc-link')).toHaveAttribute('href', `/projects/${ORDER[i]}/`);
       const art = card.locator('.pc-art');
       const shots = await art.locator('img').count();
-      const mark = await art.locator('.pa-mark').count();
+      const mark = await art.locator('.pa-mark, .pa-flow').count();
       expect(shots + mark, `card ${i + 1} has no screen`).toBe(1);
     }
-    // Only the trading desk, whose dashboard is behind a password, has no screenshot.
-    await expect(cards.last().locator('.pa-mark')).toHaveCount(1);
+    // Only the trading desk, whose dashboard is behind a password, has no screenshot: its card
+    // shows how an order flows instead.
+    await expect(cards.last().locator('.pa-flow li')).toHaveCount(5);
     await expect(page.locator('#rail')).not.toContainText(/coming|placeholder/i);
   });
 
@@ -61,7 +62,9 @@ test.describe('projects show real screens', () => {
     }
     await page.goto('/projects/claude-trading-desk/');
     await expect(page.locator('.cs-cta-a')).toHaveCount(0);
-    await expect(page.locator('.cs-hero .pa-mark')).toHaveCount(1);
+    await expect(page.locator('.cs-hero .pa-flow li').last()).toHaveText(
+      'I approve it on my phone',
+    );
     await expect(page.locator('main')).not.toContainText(/coming|placeholder/i);
   });
 
@@ -82,14 +85,14 @@ test.describe('projects show real screens', () => {
       expect(count).toBeLessThanOrEqual(5);
       for (let i = 0; i < count; i++) {
         const img = gallery.nth(i);
-        await expect(img).toHaveAttribute('loading', 'lazy');
         await expect(img).toHaveAttribute('alt', /\S/);
-        // Responsive sizes, except pixel art, which ships as one small lossless 2x master.
-        if (!pixelArt) await expect(img).toHaveAttribute('srcset', /\s\d+w/);
+        // Deferred until the reader nears it (DeferredShot), then the real image loads.
         await img.scrollIntoViewIfNeeded();
         await expect
-          .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+          .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 1))
           .toBe(true);
+        // Responsive sizes, except pixel art, which ships as one small lossless 2x master.
+        if (!pixelArt) await expect(img).toHaveAttribute('srcset', /\s\d+w/);
       }
       await expect(page.locator('.cs-shot figcaption')).toHaveCount(count);
     });
