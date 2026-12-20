@@ -7,11 +7,11 @@ platforms: [Web]
 live: https://gamedev-knowledge-base.pages.dev
 problem: Games made with AI agents tend to look generic unless the process is tight. I gathered how people are actually doing it into one place I can open the single page I need from, and it feeds the way I start every new game.
 features:
-  - Principles for what makes games look and feel excellent, for briefing agents and for verifying by numbers.
+  - A companion site with interactive views, charts and checklists, such as an asset pipeline view, a route picker and a rendering explorer.
   - An asset pipeline in nine pages, from choosing a route to exporting for Unity, Unreal, Godot, Roblox and the web.
+  - Principles for what makes games look and feel excellent, for briefing agents and for verifying by numbers.
   - Engine notes for Unreal and Unity with a live agent connection.
   - Playbooks, including a new-game kickoff and a failure-modes troubleshooter.
-  - A companion site with interactive views, charts and checklists, such as an asset pipeline view, a route picker and a rendering explorer.
 stack:
   - {
       layer: Content,
@@ -33,6 +33,9 @@ engineering:
       title: 'Links checked',
       body: 'A link checker confirms that all 4,068 internal links and anchors across the site resolve.',
     }
+clip:
+  src: /clips/gamedev-knowledge-base.webp
+  alt: 'The Game Dev KB home, then the route picker: a character made of rigid parts gets the Code in Blender route, then a building gets its route.'
 cover:
   frame: browser
   backdrop: '#9a3412'
@@ -59,6 +62,6 @@ stats:
 demo: none
 accent: '#9a3412'
 order: 1
-featured: false
+featured: true
 status: ready
 ---

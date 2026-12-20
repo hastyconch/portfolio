@@ -12,8 +12,10 @@ import type { Project } from '../lib/content';
 
 interface Props {
   project: Project;
+  /** the home grid's feature tile (wide screens): a larger screenshot and the Featured chip */
+  feature?: boolean;
 }
-const { project } = Astro.props;
+const { project, feature = false } = Astro.props;
 const d = project.data;
 const playable = !d.live && d.demo && d.demo !== 'none';
 const stackHint = d.stack
@@ -44,7 +46,7 @@ const cardCrop =
 const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : undefined;
 ---
 
-<li class="pc" style={`--ac: ${d.accent}`}>
+<li class:list={['pc', { 'pc-feature': feature }]} style={`--ac: ${d.accent}`}>
   <div
     class:list={['pc-art', `pa-${frame}`, { 'pa-crop': crop }]}
     style={`--bd: ${cover?.backdrop ?? d.accent}`}
@@ -79,14 +81,18 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
               ? [120, 240]
               : frame === 'game' || frame === 'console'
                 ? [400, 800]
-                : [320, 640]
+                : feature
+                  ? [320, 640, 1280]
+                  : [320, 640]
           }
           sizes={
             frame === 'phone'
               ? '(min-width: 900px) 110px, 49px'
               : frame === 'game' || frame === 'console'
                 ? '(min-width: 900px) 244px, 108px'
-                : '(min-width: 900px) 302px, 133px'
+                : feature
+                  ? '(min-width: 1100px) 780px, (min-width: 900px) 302px, 133px'
+                  : '(min-width: 900px) 302px, 133px'
           }
           quality={70}
         />
@@ -112,8 +118,8 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
     <p class="pc-k">
       <span class="pc-cat">{d.category}</span>
       <span class="ln-num">{d.year}</span>
-      {/* Featured only over real art (WO-029). */}
-      {d.featured && shot && <span class="pc-feat">Featured</span>}
+      {/* Featured: the first card by order, the home grid's feature tile; only over real art (WO-029). */}
+      {feature && shot && <span class="pc-feat">Featured</span>}
       {cover?.mockup && <span class="pc-feat">Demo data</span>}
     </p>
     <p class="pc-tag">{d.tagline}</p>
@@ -544,6 +550,54 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
     .pc-body > .pc-stack {
       margin-top: var(--space-3);
       padding-top: var(--space-3);
+    }
+  }
+
+  /* Wide laptops (WO-046): the card sits in a grid, not the rail: its own height, its own rows,
+     and the full width of its column. The feature tile gets a wider screen and tag. */
+  @media (min-width: 1100px) {
+    .pc {
+      grid-row: auto;
+      grid-template-rows: none;
+      width: auto;
+      align-content: start;
+    }
+    .pc-body {
+      grid-row: auto;
+      grid-template-rows: none;
+    }
+    .pc-title,
+    .pc-k,
+    .pc-tag,
+    .pc-live,
+    .pc-meta,
+    .pc-stack {
+      grid-row: auto;
+    }
+    /* The feature spans two rows: its art takes the height the two stacked tiles make. */
+    .pc-feature {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .pc-feature .pc-art {
+      flex: 1;
+      align-self: stretch;
+      aspect-ratio: auto;
+      min-height: 420px;
+      margin-bottom: var(--space-4);
+    }
+    .pc-feature .pc-body {
+      align-self: stretch;
+    }
+    /* the window fills the tall panel instead of keeping the tile's 16:10 */
+    .pc-feature .pa-browser .pa-dev {
+      aspect-ratio: auto;
+      bottom: 0;
+    }
+    .pc-feature .pc-tag {
+      max-width: 52ch;
+      font-size: var(--text-md);
     }
   }
 </style>

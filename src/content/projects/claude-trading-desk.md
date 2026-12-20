@@ -6,10 +6,10 @@ year: '2026'
 platforms: [Web dashboard, Brokerage account]
 problem: I wanted Claude to run part of my actual portfolio, not a simulation. The desk is connected to my Questrade account with real money in it. Each market day Claude agents read the market, decide whether to buy, sell or hold, and send the order to the account. Questrade requires a person to approve every order, so the final step is a tap on my phone.
 features:
-  - Connected to my real Questrade account. A sync on my Mac reads balances, positions and fills every minute in market hours, and the desk plans from the account as it actually is.
   - Claude makes the call. A Strategist agent (Opus) proposes a trade or says no trade, a Skeptic agent (Sonnet) can veto it, and a Scout reads the news and a Reporter writes up the day.
   - Real orders, one tap. An approved decision goes to Questrade as a day limit order for whole shares, and I approve it in the Questrade app. The desk then tracks the order and records the fill.
   - Runs itself every weekday. A morning check tests the engine, account data, prices and kill switch before the open, redeploys once if something is down, and opens an alert if it still fails.
+  - Connected to my real Questrade account. A sync on my Mac reads balances, positions and fills every minute in market hours, and the desk plans from the account as it actually is.
   - A trading-floor dashboard, the Floor, shows the real book, the decision ledger with each agent's reasoning, the risk panel and performance since the start.
   - Two paper books, buy-and-hold and rules-only, run beside the real one so I can see whether Claude's decisions beat doing nothing.
   - The dashboard sits behind a sign-in and the repository is private, so there is no public demo.
@@ -54,6 +54,9 @@ engineering:
       title: 'Built by agents against a spec',
       body: 'A strategist session plus product, design and coding subagents, with the written spec as their contract. The build came with 166 engine tests and 32 dashboard tests.',
     }
+clip:
+  src: /clips/claude-trading-desk.webp
+  alt: "The Floor in demo mode on fixture data: the replay steps through trading days as the book values move, then the Decision Ledger lists each day's call, then back to the Floor."
 cover:
   frame: browser
   backdrop: '#0f4c4d'

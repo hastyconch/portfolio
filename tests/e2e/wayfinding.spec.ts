@@ -441,6 +441,7 @@ test('header never scrolls the page', async ({ page }) => {
 test('focus survives end of list', async ({ page, isMobile }) => {
   test.skip(!!isMobile, 'the rail arrows and the stepper are for laptops');
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1000, height: 900 }); // the arrows are 900 to 1099px
   await page.goto('/');
   const onBody = () => page.evaluate(() => document.activeElement === document.body);
 

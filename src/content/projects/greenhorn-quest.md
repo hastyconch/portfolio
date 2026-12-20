@@ -8,8 +8,8 @@ live: https://greenhorn-quest.pages.dev
 problem: I wanted a proof of concept for what a web game can look and feel like when it is built on a MacBook Air by a fleet of AI agents. Pip, a first-day hero, must rescue his friend Bram the bard from Lord Maldrek, a dark lord who knows he is the final boss. Everyone in the world knows how these stories go and is a little tired of it.
 features:
   - A bright, cartoony third-person adventure through a meadow, a forest and a castle, in about 10 to 15 minutes.
-  - Choose one of four elements (fire, water, earth or wind) at the sage's shrines; each has two spells and a status effect.
   - Sword combo, dodge roll, lock-on, a Gatekeeper golem boss and a final boss who is well aware of his role.
+  - Choose one of four elements (fire, water, earth or wind) at the sage's shrines; each has two spells and a status effect.
   - Keyboard and mouse or gamepad. It needs a desktop browser with WebGPU and falls back to WebGL2.
 stack:
   - {
@@ -50,6 +50,9 @@ engineering:
       title: 'Known rough edges',
       body: 'Foliage that turns see-through to keep Pip in view looks like a screen door inside dense trees, the castle door does not swing open, and wandering guards play their run cycle slowed down.',
     }
+clip:
+  src: /clips/greenhorn-quest.webp
+  alt: 'Pip walks up the meadow path past the elemental shrines as the camera turns to look around.'
 cover:
   frame: console
   backdrop: '#2d6a4f'
@@ -85,6 +88,6 @@ stats:
 demo: none
 accent: '#2d6a4f'
 order: 3
-featured: true
+featured: false
 status: ready
 ---

@@ -96,18 +96,25 @@ const contacts = ['email', 'linkedin'].flatMap((k) =>
       </h1>
       <p class="hero-headline">{profile.headline}</p>
       <p class="hero-links">
-        {contacts.map((l) => (
-          <a class="ln-link" href={l.href}>
-            {l.label}
-          </a>
-        ))}
-        <a class="hero-quiet" href="#projects">
-          See the projects <span aria-hidden="true">↓</span>
+        <a class="hero-route" href="#projects">
+          Projects <span aria-hidden="true">↓</span>
         </a>
-        <a class="hero-quiet" href="/work#resume">
-          Résumé <span aria-hidden="true">→</span>
+        <a class="hero-route" href="#music">
+          Music <span aria-hidden="true">↓</span>
+        </a>
+        <a class="hero-route" href="/work">
+          Client work &amp; résumé <span aria-hidden="true">→</span>
         </a>
       </p>
+      {contacts.length > 0 && (
+        <p class="hero-contact">
+          {contacts.map((l) => (
+            <a class="ln-link" href={l.href}>
+              {l.label}
+            </a>
+          ))}
+        </p>
+      )}
       <ul class="proof" aria-label="A look around">
         {proof.map(({ href, shot, ac, title, cat }) => (
           <li>
@@ -253,10 +260,10 @@ const contacts = ['email', 'linkedin'].flatMap((k) =>
     gap: var(--space-2);
     min-height: 44px;
   }
-  /* See the work: quieter than the accent links beside it. */
-  .hero-quiet {
+  /* The three doors: Projects, Music, and client work with the résumé. */
+  .hero-route {
     font-weight: 600;
-    color: var(--ln-ink-2);
+    color: var(--ln-ink);
     text-decoration: underline;
     text-decoration-color: var(--ln-rule);
     text-decoration-thickness: 1px;
@@ -265,18 +272,32 @@ const contacts = ['email', 'linkedin'].flatMap((k) =>
       color var(--dur-quick) var(--ease-out),
       text-decoration-color var(--dur-quick) var(--ease-out);
   }
-  .hero-quiet:focus-visible {
+  .hero-route:focus-visible {
     color: var(--ln-ink);
     text-decoration-color: currentColor;
   }
   @media (hover: hover) {
-    .hero-quiet:hover {
+    .hero-route:hover {
       color: var(--ln-ink);
       text-decoration-color: currentColor;
     }
   }
-  .hero-quiet:active {
+  .hero-route:active {
     color: var(--ln-ink-3);
+  }
+
+  /* Contact: a quieter line under the routes; the nav's Contact and the footer say it again. */
+  .hero-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+    margin-top: calc(var(--space-2) * -1);
+    font-size: var(--text-sm);
+  }
+  .hero-contact a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 
   /* Proof strip: three real screens on their project's colour. */
@@ -358,6 +379,9 @@ const contacts = ['email', 'linkedin'].flatMap((k) =>
     }
     /* no strip on phones: the links above do its job, and its images never load */
     .proof {
+      display: none;
+    }
+    .hero-contact {
       display: none;
     }
   }
