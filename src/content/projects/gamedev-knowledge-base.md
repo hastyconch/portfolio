@@ -62,6 +62,6 @@ stats:
 demo: none
 accent: '#9a3412'
 order: 1
-featured: true
+featured: false
 status: ready
 ---
