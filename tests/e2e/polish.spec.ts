@@ -351,3 +351,50 @@ test('résumé more bullets', async ({ page, isMobile }) => {
   await expect(fold.locator('summary')).toBeHidden();
   expect((await bullets(page)).filter((b) => b.shown).length).toBe(total);
 });
+
+// Phase 16: link previews, a findable résumé, and a hero strip that is a cross-section.
+test('every page has Open Graph and Twitter tags with the share image', async ({
+  page,
+  request,
+}) => {
+  for (const path of ['/', '/work', '/projects/billable/', '/music/im-artificial/']) {
+    await page.goto(path);
+    const meta = (p: string) =>
+      page.locator(`meta[property="${p}"], meta[name="${p}"]`).getAttribute('content');
+    expect(await meta('og:title'), path).toBeTruthy();
+    expect(await meta('og:description'), path).toBeTruthy();
+    expect(await meta('og:type'), path).toBe('website');
+    expect(await meta('og:url'), path).toMatch(/^https:\/\/nakuliyer\.pages\.dev\//);
+    expect(await meta('og:image'), path).toBe('https://nakuliyer.pages.dev/og.png');
+    expect(await meta('twitter:card'), path).toBe('summary_large_image');
+  }
+  const img = await request.get('/og.png');
+  expect(img.status()).toBe(200);
+  expect((await img.body()).length, 'share image under 150 KB').toBeLessThan(150 * 1024);
+});
+
+test('the résumé is in the nav and the hero; the hero strip is a mix and hides on phones', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Sections' });
+  if (isMobile) await nav.getByText('Menu').click();
+  await expect(nav.getByRole('link', { name: 'Résumé', exact: true }).first()).toHaveAttribute(
+    'href',
+    '/work#resume',
+  );
+  await expect(page.locator('.hero').getByRole('link', { name: /^Résumé/ })).toHaveAttribute(
+    'href',
+    '/work#resume',
+  );
+  const strip = page.locator('.hero .proof');
+  if (isMobile) {
+    await expect(strip).toBeHidden();
+  } else {
+    const hrefs = await strip
+      .locator('a')
+      .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    expect(hrefs).toEqual(['/projects/gamedev-knowledge-base/', '/music/im-artificial/', '/work']);
+  }
+});

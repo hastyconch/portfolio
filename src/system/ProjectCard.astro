@@ -15,6 +15,7 @@ interface Props {
 }
 const { project } = Astro.props;
 const d = project.data;
+const playable = !d.live && d.demo && d.demo !== 'none';
 const stackHint = d.stack
   .slice(0, 3)
   .map((s) => s.tech.split(/\s[·(]/)[0].trim())
@@ -116,14 +117,25 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
       {cover?.mockup && <span class="pc-feat">Demo data</span>}
     </p>
     <p class="pc-tag">{d.tagline}</p>
-    {d.live && (
-      <p class="pc-live">
+    <p class="pc-live">
+      {d.live ? (
         <a class="pc-go" href={d.live} target="_blank" rel="noopener">
           {d.category === 'game' ? 'Play it' : 'Open it'} <span aria-hidden="true">↗</span>
           <span class="visually-hidden">: {d.title}, opens in a new tab</span>
         </a>
-      </p>
-    )}
+      ) : playable ? (
+        <a class="pc-go" href={`/projects/${project.id}/#play`}>
+          Play a room <span aria-hidden="true">↓</span>
+          <span class="visually-hidden">: {d.title}</span>
+        </a>
+      ) : (
+        <a class="pc-go" href={`/projects/${project.id}/`}>
+          {project.id === 'claude-trading-desk' ? 'See how it works' : 'Read the case study'}{' '}
+          <span aria-hidden="true">→</span>
+          <span class="visually-hidden">: {d.title}</span>
+        </a>
+      )}
+    </p>
     <p class="pc-meta">{d.platforms.join(' · ')}</p>
     <p class="pc-stack">
       <span class="visually-hidden">Stack: </span>
@@ -464,9 +476,6 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
     }
     .pc:active :is(.pa-game, .pa-console) .pa-dev {
       translate: -50% -50%;
-    }
-    body.ln .pc-title {
-      font-size: var(--text-2xl);
     }
     /* card lift: the whole panel rises a step (transform only) */
     .pc-art {

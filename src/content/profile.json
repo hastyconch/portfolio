@@ -7,6 +7,14 @@
     "location": "Toronto, Canada",
     "links": [
       {
+        "label": "Email",
+        "href": "mailto:nakul.iyer1@gmail.com"
+      },
+      {
+        "label": "LinkedIn",
+        "href": "https://www.linkedin.com/in/nakuliyer/"
+      },
+      {
         "label": "GitHub",
         "href": "https://github.com/hastyconch"
       }

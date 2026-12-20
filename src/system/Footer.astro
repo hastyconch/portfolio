@@ -9,6 +9,7 @@ interface Props {
 }
 const { profile } = Astro.props;
 const external = (href: string) => /^https?:/.test(href);
+const onWork = Astro.url.pathname.replace(/\/$/, '') === '/work';
 const real = (href: string) => external(href) || href.startsWith('mailto:');
 ---
 
@@ -18,6 +19,11 @@ const real = (href: string) => external(href) || href.startsWith('mailto:');
       <h2 id="contact-h" class="ft-title">
         Get in touch
       </h2>
+      {!onWork && (
+        <a class="ft-more" href="/work">
+          Client work &amp; résumé <span aria-hidden="true">→</span>
+        </a>
+      )}
     </div>
     <ul class="ft-links">
       {profile.links
@@ -67,6 +73,26 @@ const real = (href: string) => external(href) || href.startsWith('mailto:');
     font-size: var(--text-2xl);
     font-weight: 700;
     line-height: var(--leading-tight);
+  }
+  .ft-more {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    font-size: var(--text-sm);
+    color: var(--ln-ink-2);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 0.25em;
+  }
+  .ft-more:focus-visible,
+  .ft-more:active {
+    color: var(--ln-ink);
+  }
+  @media (hover: hover) {
+    .ft-more:hover {
+      color: var(--ln-ink);
+    }
   }
   .ft-links {
     margin: 0;

@@ -224,10 +224,11 @@ test('phone crumb', async ({ page, isMobile }) => {
   // What shows after the disc, in order.
   const shown = await crumbs(page).evaluate((nav) =>
     [...nav.querySelectorAll<HTMLElement>('.np-sep, .np-sec, .np-item, .np-count')]
-      .filter((el) => el.checkVisibility())
+      .filter((el) => el.checkVisibility() && el.getBoundingClientRect().width > 1)
       .map((el) => el.textContent!.trim()),
   );
-  expect(shown).toEqual(['Projects', '/', 'Felt & Tiles', `4 / ${projects}`]);
+  // At 600px and under, only "Projects" and the count show: the title is the h1 below, so nothing truncates.
+  expect(shown).toEqual(['Projects', `4 / ${projects}`]);
   await expect(crumbs(page).locator('.np-count')).toBeVisible();
   await expect(crumbs(page).locator('.np-arrow').first()).toBeHidden();
   const bar = await page.locator('.np-bar').boundingBox();
@@ -626,9 +627,11 @@ test('crumb keeps its name at 320', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'the folded crumb is for phones');
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/projects/felt-and-tiles/');
-  const name = crumbs(page).locator('.np-item');
+  // The title is the trigger's accessible name; "Projects" shows in full beside the caret.
+  const name = crumbs(page).locator('.np-sec');
+  await expect(page.getByRole('button', { name: /Felt & Tiles, switch project/ })).toBeVisible();
   await expect(name).toBeVisible();
-  expect((await name.boundingBox())!.width, 'the project name').toBeGreaterThanOrEqual(40);
+  expect((await name.boundingBox())!.width, 'Projects, in full').toBeGreaterThanOrEqual(40);
   const bar = await page.locator('.np-bar').boundingBox();
   expect(bar!.height).toBeLessThanOrEqual(61);
   // WO-033: and under WCAG 1.4.12 text spacing, on both narrow-crumb case studies.

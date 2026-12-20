@@ -35,14 +35,16 @@ const first = album.tracks[0];
           class="al-cover"
           src={cover}
           alt="Cover art for the album I'm Artificial."
-          widths={[320, 640]}
-          sizes="(min-width: 900px) 320px, 70vw"
+          widths={[360, 480, 720, 960]}
+          sizes="(min-width: 900px) 460px, calc(100vw - 2rem)"
           loading="eager"
+          fetchpriority="high"
+          decoding="async"
         />
       </div>
 
       <section class="al-sec" aria-labelledby="al-now-h">
-        <h2 id="al-now-h" class="label">
+        <h2 id="al-now-h" class="visually-hidden">
           Player
         </h2>
         <audio data-audio preload="none" src={first.src}></audio>
@@ -243,7 +245,8 @@ const first = album.tracks[0];
     font-size: var(--text-lg);
   }
   .al-cover {
-    width: min(70vw, 320px);
+    display: block;
+    width: 100%;
     height: auto;
     aspect-ratio: 1;
     object-fit: cover;
@@ -341,7 +344,7 @@ const first = album.tracks[0];
     margin: 0;
     padding: 0;
     border-top: var(--ln-hairline);
-    max-width: 560px;
+    max-width: 40rem;
   }
   .al-track {
     display: grid;
@@ -378,16 +381,16 @@ const first = album.tracks[0];
   }
   @media (min-width: 900px) {
     .al-layout {
-      grid-template-columns: minmax(0, 1fr) 320px;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
       column-gap: var(--space-8);
       align-items: start;
     }
     .al-intro,
     .al-sec {
-      grid-column: 1;
+      grid-column: 2;
     }
     .al-side {
-      grid-column: 2;
+      grid-column: 1;
       grid-row: 1 / span 3;
       position: sticky;
       top: calc(var(--ln-header) + var(--space-6));

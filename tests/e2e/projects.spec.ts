@@ -41,8 +41,14 @@ test.describe('projects show real screens', () => {
 
   test('live sites link out; the trading desk shows no live link', async ({ page }) => {
     await page.goto('/');
-    const live = page.locator('#rail .pc-live a');
+    const live = page.locator('#rail .pc-live a[target=_blank]');
     await expect(live).toHaveText([/Open it/, /Open it/, /Play it/, /Play it/]);
+    // Every card has a button: cards without a live site point at their case study.
+    await expect(page.locator('#rail .pc-live a:not([target])')).toHaveText([
+      /Play a room/,
+      /See how it works/,
+    ]);
+    await expect(page.locator('#rail .pc-live a')).toHaveCount(6);
     for (const a of await live.all()) {
       await expect(a).toHaveAttribute('href', /^https:\/\/[a-z-]+\.pages\.dev$/);
       await expect(a).toHaveAttribute('target', '_blank');

@@ -23,6 +23,8 @@
 // Phase 16: proof under the pitch. A strip of the first three projects' real screens, each
 // linking to its case study, so the work is on the first screen before any scrolling.
 import type { ImageMetadata } from 'astro';
+import albumCover from '../assets/music/im-artificial.jpg';
+import airlineShot from '../assets/work/airline.webp';
 import DeferredShot from './DeferredShot.astro';
 import type { Profile, Project } from '../lib/content';
 
@@ -35,16 +37,42 @@ const dropins = import.meta.glob<{ default: ImageMetadata }>(
   '../assets/projects/*/*.{png,jpg,jpeg,webp}',
   { eager: true },
 );
-const proof = projects
-  .slice(0, 3)
-  .map((p) => {
-    const c = p.data.cover;
-    const slotted = c?.slot
-      ? Object.entries(dropins).find(([k]) => k.includes(`/projects/${p.id}/${c.slot}.`))
-      : undefined;
-    return { p, shot: c?.image ?? slotted?.[1].default };
-  })
-  .filter((x) => x.shot);
+const first = projects[0];
+const firstCover = first?.data.cover;
+const firstShot =
+  firstCover?.image ??
+  (firstCover?.slot
+    ? Object.entries(dropins).find(([k]) =>
+        k.includes(`/projects/${first.id}/${firstCover.slot}.`),
+      )?.[1].default
+    : undefined);
+// A cross-section of the site, not a repeat of the rail: the first project, the album, and one
+// client demo. Hidden on phones, where the hero's own links do that job.
+const proof = [
+  firstShot && first
+    ? {
+        href: `/projects/${first.id}/`,
+        shot: firstShot,
+        ac: first.data.accent,
+        title: first.data.title,
+        cat: first.data.category,
+      }
+    : undefined,
+  {
+    href: '/music/im-artificial/',
+    shot: albumCover,
+    ac: '#b8441c',
+    title: "I'm Artificial",
+    cat: 'Album',
+  },
+  {
+    href: '/work',
+    shot: airlineShot,
+    ac: '#2f5d8a',
+    title: 'Airline loyalty',
+    cat: 'Client demo',
+  },
+].filter((x) => !!x);
 const real = (href: string) => /^(https?|mailto):/.test(href);
 const contacts = ['email', 'linkedin'].flatMap((k) =>
   profile.links.filter((l) => l.label.toLowerCase() === k && real(l.href)),
@@ -76,21 +104,24 @@ const contacts = ['email', 'linkedin'].flatMap((k) =>
         <a class="hero-quiet" href="#projects">
           See the projects <span aria-hidden="true">↓</span>
         </a>
+        <a class="hero-quiet" href="/work#resume">
+          Résumé <span aria-hidden="true">→</span>
+        </a>
       </p>
-      <ul class="proof" aria-label="Recent projects">
-        {proof.map(({ p, shot }) => (
+      <ul class="proof" aria-label="A look around">
+        {proof.map(({ href, shot, ac, title, cat }) => (
           <li>
-            <a class="proof-link" href={`/projects/${p.id}/`}>
-              <span class="proof-art" style={`--ac: ${p.data.accent}`} aria-hidden="true">
+            <a class="proof-link" href={href}>
+              <span class="proof-art" style={`--ac: ${ac}`} aria-hidden="true">
                 <DeferredShot
-                  src={shot!}
+                  src={shot}
                   alt=""
                   widths={[160, 320]}
                   sizes="(min-width: 600px) 150px, 100px"
                 />
               </span>
-              <span class="proof-title">{p.data.title}</span>
-              <span class="proof-cat">{p.data.category}</span>
+              <span class="proof-title">{title}</span>
+              <span class="proof-cat">{cat}</span>
             </a>
           </li>
         ))}
@@ -325,21 +356,9 @@ const contacts = ['email', 'linkedin'].flatMap((k) =>
     .hero-notes {
       order: -1;
     }
-    /* the strip as one line per project, no thumbnails: they would share the first paint's
-       bandwidth with the cover (hidden images never load, see DeferredShot) */
+    /* no strip on phones: the links above do its job, and its images never load */
     .proof {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-2);
-    }
-    .proof-art {
       display: none;
-    }
-    .proof-link {
-      grid-auto-flow: column;
-      justify-content: space-between;
-      align-items: center;
-      padding: var(--space-2) var(--space-3);
-      border: 1px solid var(--ln-rule);
     }
   }
   @media (max-width: 759.98px) {
