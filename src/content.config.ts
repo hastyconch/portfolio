@@ -88,6 +88,9 @@ const projects = defineCollection({
           mockup: z.boolean().default(false), // a designed mock-up, labelled as one
         })
         .optional(),
+      // A 6 to 10 second loop of the product in use (an animated WebP in public/clips/), laid over
+      // the cover on demand. It must show the real product, recorded from it.
+      clip: z.object({ src: z.string().startsWith('/clips/'), alt: z.string() }).optional(),
       // Optional gallery of screenshots: the app's screens, or the making-of story for this site.
       gallery: z
         .object({

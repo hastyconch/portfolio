@@ -77,7 +77,7 @@ test.describe('projects show real screens', () => {
   for (const slug of CAPTURED) {
     test(`${slug}: hero and gallery are real, loaded screenshots`, async ({ page }) => {
       await page.goto(`/projects/${slug}/`);
-      const hero = page.locator('.cs-hero img');
+      const hero = page.locator('.cs-hero img:not(.cc-media)'); // the cover, not the clip over it
       await expect(hero).toHaveCount(1);
       await expect(hero).toHaveAttribute('alt', /\S/);
       await expect
@@ -134,14 +134,18 @@ test('projects is one pane', async ({ page, isMobile }) => {
   const head = await page.locator('#projects-h').boundingBox();
   const card = await page.locator('#rail > li').first().boundingBox();
   expect(head!.y).toBeGreaterThanOrEqual(60);
-  expect(card!.y + card!.height).toBeLessThanOrEqual(900);
+  // From 1100px the first card is the feature tile, two rows tall: its screen starts in view.
+  const art = await page.locator('#rail > li').first().locator('.pc-art').boundingBox();
+  expect(art!.y + Math.min(art!.height, 300)).toBeLessThanOrEqual(900);
+  expect(card!.y).toBeLessThan(900);
 });
 
 // WO-027: the stack hairline sits at the same height on every card in the rail, however much
 // each card says above it (or however its stack wraps).
 test('card lines align', async ({ page, isMobile }) => {
   test.skip(!!isMobile, 'phones show a list, not a rail');
-  await page.setViewportSize({ width: 1440, height: 900 });
+  // the rail is 900 to 1099px; wider screens are a grid (next test)
+  await page.setViewportSize({ width: 1000, height: 900 });
   await page.goto('/');
   await page.locator('#projects').evaluate((s) => s.scrollIntoView({ behavior: 'instant' }));
   const tops = await page.locator('#rail .pc-stack').evaluateAll((els) =>
@@ -152,7 +156,7 @@ test('card lines align', async ({ page, isMobile }) => {
       })
       .map((e) => e.getBoundingClientRect().top),
   );
-  expect(tops.length).toBeGreaterThanOrEqual(4);
+  expect(tops.length).toBeGreaterThanOrEqual(3);
   expect(Math.max(...tops) - Math.min(...tops), tops.join(', ')).toBeLessThanOrEqual(1);
   // and for the cards further along the rail
   const all = await page
@@ -161,13 +165,66 @@ test('card lines align', async ({ page, isMobile }) => {
   expect(Math.max(...all) - Math.min(...all), all.join(', ')).toBeLessThanOrEqual(1);
 });
 
+// Idea 3: from 1100px a 3-column grid, no arrows, the first project a 2 x 2 feature tile and the
+// other five filling the grid with no holes.
+test('wide screens get a grid with a feature tile', async ({ page, isMobile }) => {
+  test.skip(!!isMobile, 'laptop layout');
+  for (const width of [1100, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await expect(page.locator('#projects .rail-btns')).toBeHidden();
+    const boxes = await page.locator('#rail > li').evaluateAll((els) =>
+      els.map((e) => {
+        const r = e.getBoundingClientRect();
+        return { x: r.x, y: r.y, w: r.width, h: r.height, id: e.className };
+      }),
+    );
+    expect(boxes).toHaveLength(6);
+    const [feat, ...rest] = boxes;
+    expect(feat.id).toContain('pc-feature');
+    const col = rest[0].w;
+    expect(feat.w, 'feature spans two columns').toBeGreaterThan(col * 1.9);
+    // two stacked tiles beside it, then a full row of three: flush on every edge
+    expect(Math.abs(rest[0].x - rest[1].x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(feat.y - rest[0].y)).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(feat.y + feat.h - (rest[1].y + rest[1].h)),
+      'feature and stack end together',
+    ).toBeLessThanOrEqual(1);
+    const row = rest.slice(2);
+    expect(new Set(row.map((b) => Math.round(b.y))).size, 'last row is level').toBe(1);
+    expect(row.map((b) => Math.round(b.x))).toEqual(
+      [...row].map((b) => Math.round(b.x)).sort((a, b) => a - b),
+    );
+    const right = Math.max(...boxes.map((b) => b.x + b.w));
+    expect(Math.abs(row[2].x + row[2].w - right)).toBeLessThanOrEqual(1);
+    expect(
+      await page.locator('#rail').evaluate((r) => r.scrollWidth <= r.clientWidth + 1),
+      'no sideways scroll',
+    ).toBe(true);
+    // one larger srcset step on the feature tile only
+    const widths = (sel: string) =>
+      page.locator(sel).evaluate((i) => (i.getAttribute('data-srcset') ?? '').match(/\d+w/g));
+    expect((await widths('#rail > li:first-child .pc-art img'))!.length).toBe(3);
+    expect((await widths('#rail > li:nth-child(2) .pc-art img'))!.length).toBe(2);
+  }
+  // below 1100px the arrows and the rail stay
+  await page.setViewportSize({ width: 1000, height: 900 });
+  await expect(page.locator('#projects .rail-btns')).toBeVisible();
+});
+
 // WO-029: "Featured" sits only on a card with real cover art.
 test('featured only with art', async ({ page }) => {
   await page.goto('/');
   const featured = page
     .locator('#rail > li')
     .filter({ has: page.locator('.pc-feat', { hasText: /^Featured$/ }) });
-  expect(await featured.count(), 'some card is featured').toBeGreaterThan(0);
+  // The chip marks the feature tile (the first card by order), nothing else.
+  await expect(featured).toHaveCount(1);
+  await expect(featured.locator('.pc-link')).toHaveAttribute(
+    'href',
+    '/projects/gamedev-knowledge-base/',
+  );
   for (const card of await featured.all()) {
     await expect(card.locator('.pc-art img')).toHaveCount(1);
     await expect(card.locator('.pa-mark')).toHaveCount(0);
@@ -176,6 +233,8 @@ test('featured only with art', async ({ page }) => {
   await page.goto('/projects/claude-trading-desk/');
   await expect(page.locator('.cs-feat')).toHaveCount(0);
   await page.goto('/projects/greenhorn-quest/');
+  await expect(page.locator('.cs-feat')).toHaveCount(0);
+  await page.goto('/projects/gamedev-knowledge-base/');
   await expect(page.locator('.cs-feat')).toHaveCount(1);
 });
 
@@ -277,6 +336,7 @@ test('rule and pager align', async ({ page, isMobile }) => {
 // WO-023: the rail keeps its place. Open the last card, go Back, and the rail is where you left it.
 test('projects rail keeps its place', async ({ page, isMobile }) => {
   test.skip(!!isMobile, 'the rail scrolls sideways on laptops');
+  await page.setViewportSize({ width: 1000, height: 900 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await page.locator('#projects').evaluate((s) => s.scrollIntoView({ behavior: 'instant' }));
@@ -330,7 +390,7 @@ test('greenhorn quest is framed as a console, without pixel-art rendering', asyn
   const card = page.locator('#rail > li').nth(2);
   await expect(card.locator('.pc-art')).toHaveClass(/pa-console/);
   await page.goto('/projects/greenhorn-quest/');
-  const img = page.locator('.cs-hero .pa-dev img');
+  const img = page.locator('.cs-hero .pa-dev img:not(.cc-media)');
   await expect(page.locator('.cs-art')).toHaveClass(/pa-console/);
   expect(await img.evaluate((el) => getComputedStyle(el).imageRendering)).not.toBe('pixelated');
 });

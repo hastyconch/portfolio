@@ -48,6 +48,9 @@ engineering:
       title: 'Playtested with friends',
       body: 'Friends played early builds; their feedback drove a round of fixes: a stapler that reads as a stapler, gentler hazards, a longer jump.',
     }
+clip:
+  src: /clips/billable.webp
+  alt: 'One room of Billable played for a few seconds: the hero runs right, jumps and swings past a Red Stapler, then turns back.'
 cover:
   frame: game
   backdrop: '#5b3a87'

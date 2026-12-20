@@ -7,8 +7,8 @@ platforms: [Web]
 live: https://felt-and-tiles.pages.dev
 problem: My dad plays Mahjong with his friends all the time. I built a place to learn it (and Bridge) properly, then practise against computer opponents that actually play well.
 features:
-  - Seven interactive lessons per game, from "meet the tiles" to reading the table.
   - Play a full table against three computer opponents at three difficulty levels, with coach hints.
+  - Seven interactive lessons per game, from "meet the tiles" to reading the table.
   - Bridge bidding that explains every call; Mahjong scoring with around twenty faan patterns.
   - Accounts with progress, achievements, titles and cosmetic card, tile and table styles.
 planned:
@@ -39,6 +39,9 @@ engineering:
       title: 'Engines without UI',
       body: 'Game rules and AI are pure TypeScript with no UI dependencies, so tests verify that tutorial answers match the engine.',
     }
+clip:
+  src: /clips/felt-and-tiles.webp
+  alt: 'Felt & Tiles: from the home page to a Mahjong table on Easy, where I discard two tiles and the three computer opponents take their turns.'
 cover:
   frame: browser
   backdrop: '#1f7a4d'

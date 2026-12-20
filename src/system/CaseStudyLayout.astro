@@ -5,6 +5,7 @@ import type { Project } from '../lib/content';
 import Shell from './Shell.astro';
 import { Image } from 'astro:assets';
 import DeferredShot from './DeferredShot.astro';
+import CoverClip from './CoverClip.astro';
 import type { ImageMetadata } from 'astro';
 
 interface Props {
@@ -89,34 +90,37 @@ const contents = [
                     <i />
                   </div>
                 )}
-                {isGame ? (
-                  // Pixel art ships as its lossless 2x master (about 10 KB): re-encoding it lossy
-                  // makes it larger and blurrier.
-                  <img
-                    src={heroShot.src}
-                    width={heroShot.width}
-                    height={heroShot.height}
-                    alt={cover?.alt ?? ''}
-                    loading="eager"
-                    fetchpriority="high"
-                    decoding="async"
-                  />
-                ) : (
-                  <Image
-                    src={heroShot}
-                    alt={cover?.alt ?? ''}
-                    widths={frame === 'phone' ? [280, 480] : [640, 720, 1280]}
-                    sizes={
-                      frame === 'phone'
-                        ? '(min-width: 1000px) 240px, 60vw'
-                        : '(min-width: 1000px) 520px, calc(100vw - 4rem)'
-                    }
-                    quality={55}
-                    loading="eager"
-                    fetchpriority="high"
-                    decoding="async"
-                  />
-                )}
+                <div class="pa-screen">
+                  {isGame ? (
+                    // Pixel art ships as its lossless 2x master (about 10 KB): re-encoding it lossy
+                    // makes it larger and blurrier.
+                    <img
+                      src={heroShot.src}
+                      width={heroShot.width}
+                      height={heroShot.height}
+                      alt={cover?.alt ?? ''}
+                      loading="eager"
+                      fetchpriority="high"
+                      decoding="async"
+                    />
+                  ) : (
+                    <Image
+                      src={heroShot}
+                      alt={cover?.alt ?? ''}
+                      widths={frame === 'phone' ? [280, 480] : [640, 720, 1280]}
+                      sizes={
+                        frame === 'phone'
+                          ? '(min-width: 1000px) 240px, 60vw'
+                          : '(min-width: 1000px) 520px, calc(100vw - 4rem)'
+                      }
+                      quality={55}
+                      loading="eager"
+                      fetchpriority="high"
+                      decoding="async"
+                    />
+                  )}
+                  {d.clip && <CoverClip src={d.clip.src} alt={d.clip.alt} pixelated={isGame} />}
+                </div>
               </div>
             ) : d.flow ? (
               <ol class="pa-flow" aria-label={`How ${d.title} works`}>
@@ -246,11 +250,22 @@ const contents = [
           <h2 id="features-h" class="cs-h">
             What it does
           </h2>
+          {/* The three strongest lead; the rest wait in a native disclosure, so nothing is lost. */}
           <ul class="cs-features">
-            {d.features.map((f) => (
+            {d.features.slice(0, 3).map((f) => (
               <li>{f}</li>
             ))}
           </ul>
+          {d.features.length > 3 && (
+            <details class="cs-more">
+              <summary>More of what it does</summary>
+              <ul class="cs-features">
+                {d.features.slice(3).map((f) => (
+                  <li>{f}</li>
+                ))}
+              </ul>
+            </details>
+          )}
         </section>
 
         {shotAfter('features') && (
@@ -490,6 +505,17 @@ const contents = [
     background: #18181b;
     box-shadow: var(--shadow-2);
     border-radius: var(--radius-2);
+  }
+  /* The screen: the cover, and the clip laid over it in the same box. */
+  .pa-screen {
+    position: relative;
+  }
+  .pa-phone .pa-screen {
+    border-radius: var(--radius-2);
+  }
+  .pa-game .pa-screen,
+  .pa-console .pa-screen {
+    border-radius: var(--radius-1);
   }
   .pa-dev :global(img) {
     display: block;
@@ -839,6 +865,43 @@ const contents = [
     padding-block: var(--space-3);
     padding-inline-end: max(0px, 100% - var(--measure));
     border-bottom: var(--ln-hairline);
+  }
+  .cs-more summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    font-weight: 600;
+    color: var(--ln-ink-2);
+    cursor: pointer;
+    list-style: none;
+    transition: color var(--dur-quick) var(--ease-out);
+  }
+  .cs-more summary::-webkit-details-marker {
+    display: none;
+  }
+  .cs-more summary::before {
+    content: '+';
+    width: 1ch;
+    font-weight: 700;
+    color: var(--ln-accent);
+  }
+  .cs-more[open] summary::before {
+    content: '−';
+  }
+  .cs-more summary:focus-visible {
+    color: var(--ln-ink);
+  }
+  @media (hover: hover) {
+    .cs-more summary:hover {
+      color: var(--ln-ink);
+    }
+  }
+  .cs-more summary:active {
+    color: var(--ln-ink-3);
+  }
+  .cs-more .cs-features {
+    border-top: 0;
   }
   .cs-planned {
     display: grid;

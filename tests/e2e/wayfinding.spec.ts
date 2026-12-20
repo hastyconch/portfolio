@@ -421,9 +421,11 @@ test('header never scrolls the page', async ({ page }) => {
   await page.waitForTimeout(300);
   expect(await y()).toBe(2000);
 
-  // Shift+Tab from the page's content back into the header.
+  // Shift+Tab from the page's first control (the cover clip's button) back into the header.
   await page.evaluate(() =>
-    document.querySelector<HTMLElement>('main a[href]')!.focus({ preventScroll: true }),
+    document
+      .querySelector<HTMLElement>('main :is(a[href], button)')!
+      .focus({ preventScroll: true }),
   );
   for (let i = 0; i < 3; i++) {
     await page.keyboard.press('Shift+Tab');
@@ -441,6 +443,7 @@ test('header never scrolls the page', async ({ page }) => {
 test('focus survives end of list', async ({ page, isMobile }) => {
   test.skip(!!isMobile, 'the rail arrows and the stepper are for laptops');
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1000, height: 900 }); // the arrows are 900 to 1099px
   await page.goto('/');
   const onBody = () => page.evaluate(() => document.activeElement === document.body);
 

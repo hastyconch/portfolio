@@ -7,11 +7,11 @@ platforms: [Web]
 live: https://design-knowledge-base.pages.dev
 problem: Interfaces built by AI agents tend to look the same. I distilled thirteen open-source design skills, specs and component libraries into one map I can brief an agent from, review work against and use to fix anything that looks generic.
 features:
+  - 'A companion site with interactive views: a tell spotter, detector rules, a troubleshooter, a motion lab and checklists.'
+  - An anti-slop catalogue of tells, with the rules that detect them.
   - Principles for what makes a design not look AI-made, for taste and art direction, and for briefing agents.
   - Foundations for typography, colour, layout and spacing, motion, surfaces and depth, copy and voice, and accessibility.
-  - An anti-slop catalogue of tells, with the rules that detect them.
   - Playbooks for a new-UI kickoff and a review checklist, and templates for a design brief and a DESIGN.md file.
-  - 'A companion site with interactive views: a tell spotter, detector rules, a troubleshooter, a motion lab and checklists.'
 stack:
   - {
       layer: Content,
@@ -33,6 +33,9 @@ engineering:
       title: 'Checked against Google’s DESIGN.md linter',
       body: 'Both DESIGN.md files in the knowledge base pass Google’s official @google/design.md lint tool with no errors or warnings.',
     }
+clip:
+  src: /clips/design-knowledge-base.webp
+  alt: 'The Design KB bench: Fix all drops the sample from 23 rules firing to 2, then switching tells back on (a purple to blue gradient, gradient text, crushed tracking) sets rules firing again.'
 cover:
   frame: browser
   backdrop: '#1d4e89'

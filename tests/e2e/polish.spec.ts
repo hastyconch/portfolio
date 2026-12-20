@@ -47,7 +47,13 @@ test('section headers vary', async ({ page, isMobile }) => {
   // Laptops: Work's lead sits beside its title, on the same line.
   expect(work.lead.left, 'Work: the lead beside the title').toBeGreaterThan(work.title.right);
   expect(work.lead.top).toBeLessThan(work.title.bottom);
-  // The rail arrows sit at the right of the Projects header, level with it.
+  // The rail arrows sit at the right of the Projects header, level with it (below 1100px; from
+  // 1100px the projects are a grid and there are no arrows).
+  const wide = (page.viewportSize()?.width ?? 0) >= 1100;
+  if (wide) {
+    await expect(page.locator('#projects .rail-btns')).toBeHidden();
+    return;
+  }
   const btns = (await page.locator('#projects .rail-btns').boundingBox())!;
   const header = (await page.locator('#projects .sh').boundingBox())!;
   expect(btns.x + btns.width).toBeGreaterThan(header.x + header.width - 2);
@@ -384,9 +390,9 @@ test('the résumé is in the nav and the hero; the hero strip is a mix and hides
     'href',
     '/work#resume',
   );
-  await expect(page.locator('.hero').getByRole('link', { name: /^Résumé/ })).toHaveAttribute(
+  await expect(page.locator('.hero').getByRole('link', { name: /^Client work/ })).toHaveAttribute(
     'href',
-    '/work#resume',
+    '/work',
   );
   const strip = page.locator('.hero .proof');
   if (isMobile) {

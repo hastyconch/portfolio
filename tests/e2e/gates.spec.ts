@@ -17,15 +17,15 @@ test('hero first screen on phones', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone layout');
   await page.goto('/');
   const hero = page.locator('#hero');
-  // WO-026: the link row holds only working links (Email and LinkedIn once they are real).
-  const contacts = profile.links.filter(
-    (l) => ['Email', 'LinkedIn'].includes(l.label) && isReal(l.href),
-  );
+  // Phones keep the three doors; Email and LinkedIn live in the menu's Contact and the footer
+  // (a fourth line in the hero cost the page's LCP).
+  await expect(hero.locator('.hero-contact')).toBeHidden();
   const items = [
     hero.getByRole('heading', { level: 1 }),
     hero.locator('.hero-headline'),
-    ...contacts.map((l) => hero.getByRole('link', { name: l.label, exact: true })),
-    hero.getByRole('link', { name: /See the projects/ }),
+    hero.getByRole('link', { name: /^Projects/ }),
+    hero.getByRole('link', { name: /^Music/ }),
+    hero.getByRole('link', { name: /^Client work/ }),
   ];
   for (const el of items) {
     await expect(el).toBeVisible();
@@ -35,10 +35,18 @@ test('hero first screen on phones', async ({ page, isMobile }) => {
       `${await el.textContent()} is in the first screen`,
     ).toBeLessThanOrEqual(812);
   }
-  await expect(hero.getByRole('link', { name: /See the projects/ })).toHaveAttribute(
-    'href',
-    '#projects',
-  );
+  // Idea 1: one door per audience, in at most two lines of 44px targets.
+  await expect(hero.getByRole('link', { name: /^Projects/ })).toHaveAttribute('href', '#projects');
+  await expect(hero.getByRole('link', { name: /^Music/ })).toHaveAttribute('href', '#music');
+  await expect(hero.getByRole('link', { name: /^Client work/ })).toHaveAttribute('href', '/work');
+  const doors = await hero
+    .locator('.hero-links a')
+    .evaluateAll((as) => as.map((a) => a.getBoundingClientRect()));
+  expect(
+    new Set(doors.map((r) => Math.round(r.top))).size,
+    'at most two lines',
+  ).toBeLessThanOrEqual(2);
+  for (const r of doors) expect(r.height).toBeGreaterThanOrEqual(44);
 });
 
 // WO-028, WO-032: on a laptop the first screen shows the projects. The Work title is in the first
