@@ -20,12 +20,59 @@
 // common laptops; and a list of sentences under the links reads as more about me, not as a
 // landing page's feature grid. Tablets (760 to 999px, one column) cap the sleeve at 300px wide,
 // so the name sits in the first half of the screen.
-import type { Profile } from '../lib/content';
+// Phase 16: proof under the pitch. A strip of the first three projects' real screens, each
+// linking to its case study, so the work is on the first screen before any scrolling.
+import type { ImageMetadata } from 'astro';
+import albumCover from '../assets/music/im-artificial.jpg';
+import airlineShot from '../assets/work/airline.webp';
+import DeferredShot from './DeferredShot.astro';
+import type { Profile, Project } from '../lib/content';
 
 interface Props {
   profile: Profile;
+  projects: Project[];
 }
-const { profile } = Astro.props;
+const { profile, projects } = Astro.props;
+const dropins = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/projects/*/*.{png,jpg,jpeg,webp}',
+  { eager: true },
+);
+const first = projects[0];
+const firstCover = first?.data.cover;
+const firstShot =
+  firstCover?.image ??
+  (firstCover?.slot
+    ? Object.entries(dropins).find(([k]) =>
+        k.includes(`/projects/${first.id}/${firstCover.slot}.`),
+      )?.[1].default
+    : undefined);
+// A cross-section of the site, not a repeat of the rail: the first project, the album, and one
+// client demo. Hidden on phones, where the hero's own links do that job.
+const proof = [
+  firstShot && first
+    ? {
+        href: `/projects/${first.id}/`,
+        shot: firstShot,
+        ac: first.data.accent,
+        title: first.data.title,
+        cat: first.data.category,
+      }
+    : undefined,
+  {
+    href: '/music/im-artificial/',
+    shot: albumCover,
+    ac: '#b8441c',
+    title: "I'm Artificial",
+    cat: 'Album',
+  },
+  {
+    href: '/work',
+    shot: airlineShot,
+    ac: '#2f5d8a',
+    title: 'Airline loyalty',
+    cat: 'Client demo',
+  },
+].filter((x) => !!x);
 const real = (href: string) => /^(https?|mailto):/.test(href);
 const contacts = ['email', 'linkedin'].flatMap((k) =>
   profile.links.filter((l) => l.label.toLowerCase() === k && real(l.href)),
@@ -57,7 +104,28 @@ const contacts = ['email', 'linkedin'].flatMap((k) =>
         <a class="hero-quiet" href="#projects">
           See the projects <span aria-hidden="true">↓</span>
         </a>
+        <a class="hero-quiet" href="/work#resume">
+          Résumé <span aria-hidden="true">→</span>
+        </a>
       </p>
+      <ul class="proof" aria-label="A look around">
+        {proof.map(({ href, shot, ac, title, cat }) => (
+          <li>
+            <a class="proof-link" href={href}>
+              <span class="proof-art" style={`--ac: ${ac}`} aria-hidden="true">
+                <DeferredShot
+                  src={shot}
+                  alt=""
+                  widths={[160, 320]}
+                  sizes="(min-width: 600px) 150px, 100px"
+                />
+              </span>
+              <span class="proof-title">{title}</span>
+              <span class="proof-cat">{cat}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   </div>
 </section>
@@ -211,11 +279,86 @@ const contacts = ['email', 'linkedin'].flatMap((k) =>
     color: var(--ln-ink-3);
   }
 
+  /* Proof strip: three real screens on their project's colour. */
+  .proof {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .proof-link {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 0;
+    min-height: 44px;
+    align-content: start;
+    text-decoration: none;
+    border-radius: var(--radius-2);
+    transition: transform var(--dur-quick) var(--ease-out);
+  }
+  .proof-art {
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-2);
+    background: var(--ac);
+    padding: 12% 0 0 12%;
+  }
+  .proof-art :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+    border-radius: var(--radius-1) 0 0 0;
+    box-shadow: var(--shadow-1);
+  }
+  .proof-title {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    line-height: var(--leading-snug);
+    text-wrap: balance;
+  }
+  .proof-cat {
+    font-size: var(--text-2xs);
+    color: var(--ln-ink-3);
+    text-transform: capitalize;
+  }
+  /* the lift is motion: only where motion is welcome, and :hover only where hover exists */
+  @media (prefers-reduced-motion: no-preference) {
+    .proof-link:focus-visible {
+      transform: translateY(calc(var(--move-sm) * -1));
+    }
+    @media (hover: hover) {
+      .proof-link:hover {
+        transform: translateY(calc(var(--move-sm) * -1));
+      }
+    }
+    .proof-link:active {
+      transform: translateY(0);
+    }
+  }
+  .proof-link:focus-visible {
+    outline: var(--focus-width) solid var(--ln-accent);
+    outline-offset: var(--focus-offset);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .proof-link {
+      transition: none;
+    }
+  }
+
   /* Phones: a smaller cover and tighter spacing, so who I am fits the first screen. */
   @media (max-width: 600px) {
     /* name and pitch first, the cover under them */
     .hero-notes {
       order: -1;
+    }
+    /* no strip on phones: the links above do its job, and its images never load */
+    .proof {
+      display: none;
     }
   }
   @media (max-width: 759.98px) {

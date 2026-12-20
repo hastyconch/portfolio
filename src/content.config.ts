@@ -79,7 +79,8 @@ const projects = defineCollection({
       // With neither, the card shows a designed title mark, never a placeholder.
       cover: z
         .object({
-          frame: z.enum(['phone', 'browser', 'game']),
+          // game = pixel art (lossless, pixelated); console = the same bezel for 3D or photographic art
+          frame: z.enum(['phone', 'browser', 'game', 'console']),
           backdrop: z.string(), // a colour from the app's own palette
           image: image().optional(),
           slot: z.string().optional(),
@@ -102,6 +103,13 @@ const projects = defineCollection({
             }),
           ),
         })
+        .optional(),
+      // No screenshot: the steps of how it works, drawn in place of the cover (3 to 6, short).
+      flow: z.array(z.string()).min(3).max(6).optional(),
+      // Headline numbers, each one already stated in the project's own copy or its sources.
+      stats: z
+        .array(z.object({ value: z.string(), label: z.string() }))
+        .max(4)
         .optional(),
       status,
     }),

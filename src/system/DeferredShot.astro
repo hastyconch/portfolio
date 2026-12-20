@@ -1,0 +1,70 @@
+---
+// A below-the-fold screenshot (case-study body, project cards, the home strip). On phones these
+// sit within native lazy-loading's 1250px margin, so they used to start at once and slow the
+// page's largest paint. Here they wait until the reader is 300px away; <noscript> serves them as
+// usual without JS. Style the <img> from the parent with :global(img).
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  sizes: string;
+  /** pixel art: its lossless 2x master, not re-encoded */
+  game?: boolean;
+  widths?: number[];
+  quality?: number;
+}
+const { src, alt, sizes, game = false, widths = [720, 1440], quality = 70 } = Astro.props;
+const img = game ? null : await getImage({ src, widths, quality });
+const full = img?.src ?? src.src;
+const srcset = img?.srcSet.attribute;
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+---
+
+<img
+  src={BLANK}
+  data-src={full}
+  data-srcset={srcset}
+  sizes={srcset ? sizes : undefined}
+  width={src.width}
+  height={src.height}
+  alt={alt}
+  decoding="async"
+  data-defer-shot
+/>
+<noscript>
+  <img
+    src={full}
+    srcset={srcset}
+    sizes={srcset ? sizes : undefined}
+    width={src.width}
+    height={src.height}
+    alt={alt}
+    loading="lazy"
+    decoding="async"
+  />
+</noscript>
+
+<script>
+  const shots = [...document.querySelectorAll<HTMLImageElement>('img[data-defer-shot]')];
+  const load = (img: HTMLImageElement) => {
+    if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+    img.src = img.dataset.src ?? img.src;
+    img.removeAttribute('data-defer-shot');
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          io.unobserve(e.target);
+          load(e.target as HTMLImageElement);
+        }),
+      { rootMargin: '300px 0px' },
+    );
+    shots.forEach((s) => io.observe(s));
+  } else {
+    shots.forEach(load);
+  }
+</script>

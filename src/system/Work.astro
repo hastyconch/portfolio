@@ -85,7 +85,7 @@ const SHOT: Record<string, { src: ImageMetadata; dark?: ImageMetadata; alt: stri
   scheduler: {
     src: schedulerShot,
     dark: schedulerDark,
-    alt: 'The scheduler roster at the weekend: nurses down the side, and a Saturday night shift under by one nurse.',
+    alt: 'The scheduler roster for Friday to Sunday: day and night cover per day, with Saturday night under by one nurse.',
   },
   pipeline: {
     src: pipelineShot,
@@ -213,7 +213,7 @@ const others = work.filter((w) => w.data.demo === 'none');
                   <div class="wk-try-row">
                     <button
                       type="button"
-                      class="wk-try-b"
+                      class:list={['wk-try-b', { 'wk-try-ghost': i > 0 }]}
                       data-wk-try
                       data-wk-name={tryIt.name}
                       aria-controls={`${hid}-demo`}
@@ -697,20 +697,20 @@ const others = work.filter((w) => w.data.demo === 'none');
   }
   /* Open, it is "Hide demo": outlined in the ink, so the demo under it is the thing to look at.
      The second "Hide demo" under an open demo (WO-040) looks the same. */
-  .wk-try-b:is([aria-expanded='true'], .wk-hide) {
+  .wk-try-b:is([aria-expanded='true'], .wk-hide, .wk-try-ghost) {
     border-color: var(--ln-ink-2);
     background: transparent;
     color: var(--ln-ink);
   }
-  .wk-try-b:is([aria-expanded='true'], .wk-hide):is(:focus-visible) {
+  .wk-try-b:is([aria-expanded='true'], .wk-hide, .wk-try-ghost):is(:focus-visible) {
     background: color-mix(in oklch, var(--ln-ink) 6%, transparent);
   }
   @media (hover: hover) {
-    .wk-try-b:is([aria-expanded='true'], .wk-hide):is(:hover, :focus-visible) {
+    .wk-try-b:is([aria-expanded='true'], .wk-hide, .wk-try-ghost):is(:hover, :focus-visible) {
       background: color-mix(in oklch, var(--ln-ink) 6%, transparent);
     }
   }
-  .wk-try-b:is([aria-expanded='true'], .wk-hide):active {
+  .wk-try-b:is([aria-expanded='true'], .wk-hide, .wk-try-ghost):active {
     background: color-mix(in oklch, var(--ln-ink) 12%, transparent);
   }
   body.ln .wk-try-d {

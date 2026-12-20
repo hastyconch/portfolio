@@ -50,6 +50,10 @@ const section = path.startsWith('/projects/')
 // between case studies it sets the direction (`fwd` or `back`, from the projects order), and
 // between a project card and its case study it names that one art `art-<id>` so it morphs.
 const order = projects.map((p) => p.id);
+// Link previews (Open Graph and Twitter cards): absolute URLs, one 1200x630 share image.
+const site = Astro.site ?? new URL('https://nakuliyer.pages.dev');
+const ogUrl = new URL(Astro.url.pathname, site).href;
+const ogImage = new URL('/og.png', site).href;
 const fullTitle = title ? `${title} · ${profile.name}` : `${profile.name} · ${profile.headline}`;
 ---
 
@@ -59,6 +63,19 @@ const fullTitle = title ? `${title} · ${profile.name}` : `${profile.name} · ${
   noindex={noindex}
   bodyClass="ln"
 >
+  <meta slot="head" property="og:site_name" content={profile.name} />
+  <meta slot="head" property="og:type" content="website" />
+  <meta slot="head" property="og:title" content={fullTitle} />
+  <meta slot="head" property="og:description" content={description ?? profile.headline} />
+  <meta slot="head" property="og:url" content={ogUrl} />
+  <meta slot="head" property="og:image" content={ogImage} />
+  <meta slot="head" property="og:image:width" content="1200" />
+  <meta slot="head" property="og:image:height" content="630" />
+  <meta slot="head" property="og:image:alt" content={`${profile.name}: ${profile.headline}`} />
+  <meta slot="head" name="twitter:card" content="summary_large_image" />
+  <meta slot="head" name="twitter:title" content={fullTitle} />
+  <meta slot="head" name="twitter:description" content={description ?? profile.headline} />
+  <meta slot="head" name="twitter:image" content={ogImage} />
   {preloadDisplay && (
     <link slot="head" rel="preload" href={bricolageFont} as="font" type="font/woff2" crossorigin />
   )}

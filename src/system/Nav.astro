@@ -26,6 +26,7 @@ const links = [
   { id: 'projects', label: 'Projects', href: `${base}#projects` },
   { id: 'music', label: 'Music', href: `${base}#music` },
   { id: 'work', label: 'Work', href: '/work' },
+  { id: 'resume', label: 'Résumé', href: '/work#resume' },
   { id: 'contact', label: 'Contact', href: onWork ? '#contact' : `${base}#contact` },
 ];
 const here = links.find((l) => l.id === section);
@@ -1092,6 +1093,28 @@ const thumbs = cur
     .np[data-home] .np-c-item,
     .np[data-page] .np-c-item {
       display: none;
+    }
+  }
+  /* Small phones: "Projects" and the switcher's caret and count, nothing truncated. The project's
+     title is the page's h1 right below and the trigger's accessible name, so it steps out of
+     sight here (visually hidden, still read). */
+  @media (max-width: 600px) {
+    .np[data-deep] .np-c-item .np-sep {
+      display: none;
+    }
+    /* the switcher's button keeps a full-size target around the caret */
+    .np[data-deep] .np-here {
+      min-width: 44px;
+      min-height: 44px;
+      justify-content: center;
+    }
+    .np[data-deep] .np-item {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   }
   /* The narrowest phones: the count gives way so the project keeps its name (WO-029). The jump

@@ -72,9 +72,9 @@ test('alignments', async ({ page, isMobile }) => {
       expect(Math.abs(x - title), 'label is flush with the title').toBeLessThanOrEqual(1);
   }
 
-  // The first project (Greenhorn Quest) has only a "Next project" link: its rule
+  // The first project (Gamedev Knowledge Base) has only a "Next project" link: its rule
   // spans the content column, from the column's start to its end.
-  await page.goto('/projects/greenhorn-quest/');
+  await page.goto('/projects/gamedev-knowledge-base/');
   const main = (await page.locator('.cs-main').boundingBox())!;
   const pager = page.locator('.cs-pager .cs-pg');
   await expect(pager).toHaveCount(1);
@@ -85,34 +85,23 @@ test('alignments', async ({ page, isMobile }) => {
   expect(await pager.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe('1px');
 });
 
-// WO-029: the case-study gallery skips rendering until it nears the view (content-visibility),
-// which drops its heading from Chromium's accessibility tree. The region keeps its name anyway.
-test('case-study gallery is named', async ({ page, context, isMobile }) => {
-  test.skip(!isMobile, 'checked at 375, where the gallery starts far below the fold');
-  const cdp = await context.newCDPSession(page);
+// Phase 16: the case-study gallery is spread through the page, one full-width screen after each
+// section. The first carries the gallery's heading and the TOC anchor; every screen has a caption.
+test('case-study screens sit between sections, the first under the gallery heading', async ({
+  page,
+}) => {
   for (const slug of ['greenhorn-quest', 'felt-and-tiles', 'billable']) {
     await page.goto(`/projects/${slug}/`);
-    const title = (await page.locator('#gallery-h').textContent())!.trim();
-    const below = await page
-      .locator('#gallery')
-      .evaluate((s) => s.getBoundingClientRect().top > innerHeight * 2);
-    expect(below, `${slug}: the gallery is off-screen`).toBe(true);
-    await cdp.send('Accessibility.enable');
-    const { nodes } = await cdp.send('Accessibility.getFullAXTree');
-    const regions = nodes
-      .filter((n) => !n.ignored && n.role?.value === 'region')
-      .map((n) => String(n.name?.value ?? ''));
-    expect(regions, `${slug}: named regions`).toContain(title);
-    expect(
-      regions.filter((n) => !n.trim()),
-      `${slug}: unnamed regions`,
-    ).toEqual([]);
-    // WO-033: so does the screens list inside it (a focusable scroller, named like its region).
-    const lists = nodes
-      .filter((n) => !n.ignored && n.role?.value === 'list')
-      .map((n) => String(n.name?.value ?? ''));
-    expect(lists, `${slug}: the gallery list`).toContain(title);
-    await cdp.send('Accessibility.disable');
+    await expect(page.locator('#gallery-h')).toHaveCount(1);
+    await expect(page.locator('#gallery')).toHaveCount(1);
+    await expect(page.locator('.cs-toc a[href="#gallery"]')).toHaveCount(1);
+    const shots = page.locator('.cs-shot');
+    expect(await shots.count()).toBeGreaterThanOrEqual(2);
+    // Not one block: each screen is followed by a section, not by the next screen.
+    const adjacent = await page.locator('.cs-shot-block + .cs-shot-block').count();
+    expect(adjacent, `${slug}: screens in one run`).toBe(0);
+    const w = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(w, `${slug}: sideways scroll`).toBeLessThanOrEqual(0);
   }
 });
 
@@ -361,4 +350,51 @@ test('résumé more bullets', async ({ page, isMobile }) => {
   await page.emulateMedia({ media: 'print' });
   await expect(fold.locator('summary')).toBeHidden();
   expect((await bullets(page)).filter((b) => b.shown).length).toBe(total);
+});
+
+// Phase 16: link previews, a findable résumé, and a hero strip that is a cross-section.
+test('every page has Open Graph and Twitter tags with the share image', async ({
+  page,
+  request,
+}) => {
+  for (const path of ['/', '/work', '/projects/billable/', '/music/im-artificial/']) {
+    await page.goto(path);
+    const meta = (p: string) =>
+      page.locator(`meta[property="${p}"], meta[name="${p}"]`).getAttribute('content');
+    expect(await meta('og:title'), path).toBeTruthy();
+    expect(await meta('og:description'), path).toBeTruthy();
+    expect(await meta('og:type'), path).toBe('website');
+    expect(await meta('og:url'), path).toMatch(/^https:\/\/nakuliyer\.pages\.dev\//);
+    expect(await meta('og:image'), path).toBe('https://nakuliyer.pages.dev/og.png');
+    expect(await meta('twitter:card'), path).toBe('summary_large_image');
+  }
+  const img = await request.get('/og.png');
+  expect(img.status()).toBe(200);
+  expect((await img.body()).length, 'share image under 150 KB').toBeLessThan(150 * 1024);
+});
+
+test('the résumé is in the nav and the hero; the hero strip is a mix and hides on phones', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Sections' });
+  if (isMobile) await nav.getByText('Menu').click();
+  await expect(nav.getByRole('link', { name: 'Résumé', exact: true }).first()).toHaveAttribute(
+    'href',
+    '/work#resume',
+  );
+  await expect(page.locator('.hero').getByRole('link', { name: /^Résumé/ })).toHaveAttribute(
+    'href',
+    '/work#resume',
+  );
+  const strip = page.locator('.hero .proof');
+  if (isMobile) {
+    await expect(strip).toBeHidden();
+  } else {
+    const hrefs = await strip
+      .locator('a')
+      .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    expect(hrefs).toEqual(['/projects/gamedev-knowledge-base/', '/music/im-artificial/', '/work']);
+  }
 });

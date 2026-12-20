@@ -81,9 +81,13 @@ gallery:
         caption: 'A boss intro, in the dialogue box.',
         shape: wide,
       }
+stats:
+  - { value: '5', label: 'stages, each with its own boss' }
+  - { value: '3', label: 'playable classes' }
+  - { value: '8', label: 'enemy types' }
 demo: billable
 accent: '#2f7d32'
-order: 3
+order: 5
 featured: false
 status: ready
 ---

@@ -6,6 +6,7 @@
 // WO-019: the art carries `data-art`, so a navigation to the case study can name it for the
 // card-to-hero morph (a cross-document view transition; see Shell.astro).
 import type { ImageMetadata } from 'astro';
+import DeferredShot from './DeferredShot.astro';
 import { Image, getImage } from 'astro:assets';
 import type { Project } from '../lib/content';
 
@@ -14,6 +15,7 @@ interface Props {
 }
 const { project } = Astro.props;
 const d = project.data;
+const playable = !d.live && d.demo && d.demo !== 'none';
 const stackHint = d.stack
   .slice(0, 3)
   .map((s) => s.tech.split(/\s[·(]/)[0].trim())
@@ -42,7 +44,7 @@ const cardCrop =
 const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : undefined;
 ---
 
-<li class="pc">
+<li class="pc" style={`--ac: ${d.accent}`}>
   <div
     class:list={['pc-art', `pa-${frame}`, { 'pa-crop': crop }]}
     style={`--bd: ${cover?.backdrop ?? d.accent}`}
@@ -69,20 +71,31 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
           />
         </picture>
       ) : shot ? (
-        <Image
+        <DeferredShot
           src={shot}
           alt=""
-          widths={frame === 'phone' ? [120, 240] : frame === 'game' ? [400, 800] : [320, 640]}
+          widths={
+            frame === 'phone'
+              ? [120, 240]
+              : frame === 'game' || frame === 'console'
+                ? [400, 800]
+                : [320, 640]
+          }
           sizes={
             frame === 'phone'
               ? '(min-width: 900px) 110px, 49px'
-              : frame === 'game'
+              : frame === 'game' || frame === 'console'
                 ? '(min-width: 900px) 244px, 108px'
                 : '(min-width: 900px) 302px, 133px'
           }
-          loading="lazy"
-          decoding="async"
+          quality={70}
         />
+      ) : d.flow ? (
+        <ol class="pa-flow" aria-hidden="true">
+          {d.flow.map((step) => (
+            <li>{step}</li>
+          ))}
+        </ol>
       ) : (
         <div class="pa-mark">
           <span>{d.title}</span>
@@ -101,16 +114,28 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
       <span class="ln-num">{d.year}</span>
       {/* Featured only over real art (WO-029). */}
       {d.featured && shot && <span class="pc-feat">Featured</span>}
-      {cover?.mockup && <span class="pc-feat">Mock-up</span>}
+      {cover?.mockup && <span class="pc-feat">Demo data</span>}
     </p>
     <p class="pc-tag">{d.tagline}</p>
-    {d.live && (
-      <p class="pc-live">
-        <a href={d.live} rel="noopener">
-          Visit the live site <span aria-hidden="true">↗</span>
+    <p class="pc-live">
+      {d.live ? (
+        <a class="pc-go" href={d.live} target="_blank" rel="noopener">
+          {d.category === 'game' ? 'Play it' : 'Open it'} <span aria-hidden="true">↗</span>
+          <span class="visually-hidden">: {d.title}, opens in a new tab</span>
         </a>
-      </p>
-    )}
+      ) : playable ? (
+        <a class="pc-go" href={`/projects/${project.id}/#play`}>
+          Play a room <span aria-hidden="true">↓</span>
+          <span class="visually-hidden">: {d.title}</span>
+        </a>
+      ) : (
+        <a class="pc-go" href={`/projects/${project.id}/`}>
+          {project.id === 'claude-trading-desk' ? 'See how it works' : 'Read the case study'}{' '}
+          <span aria-hidden="true">→</span>
+          <span class="visually-hidden">: {d.title}</span>
+        </a>
+      )}
+    </p>
     <p class="pc-meta">{d.platforms.join(' · ')}</p>
     <p class="pc-stack">
       <span class="visually-hidden">Stack: </span>
@@ -180,7 +205,8 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
     aspect-ratio: 4 / 3;
     overflow: hidden;
     border-radius: var(--radius-2);
-    background: color-mix(in srgb, var(--bd) 24%, var(--ln-bg-2));
+    /* the project's own colour as a bold panel; the screen sits on it, text never does */
+    background: linear-gradient(160deg, var(--ac), color-mix(in srgb, var(--ac) 70%, #000));
     outline: 1px solid color-mix(in srgb, var(--ln-ink) 10%, transparent);
     outline-offset: -1px;
   }
@@ -251,7 +277,8 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
       5cqi 0 #52525b;
   }
   /* Game: a screen in a thick bezel, centred. Concentric corners: 12 = 4 + 8. */
-  .pa-game .pa-dev {
+  .pa-game .pa-dev,
+  .pa-console .pa-dev {
     left: 50%;
     top: 50%;
     width: 84%;
@@ -260,8 +287,11 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
     padding: var(--space-2);
     border-radius: var(--radius-3);
   }
-  .pa-game .pa-dev :global(img) {
+  .pa-game .pa-dev :global(img),
+  .pa-console .pa-dev :global(img) {
     border-radius: var(--radius-1);
+  }
+  .pa-game .pa-dev :global(img) {
     image-rendering: pixelated;
   }
 
@@ -283,19 +313,63 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
     line-height: 1.1;
     text-wrap: balance;
   }
+  /* No screenshot but a flow: the steps as a short stack (the case study reads them out). */
+  .pa-flow {
+    display: grid;
+    align-content: center;
+    gap: 5cqi;
+    height: 100%;
+    margin: 0;
+    padding: 7cqi 9cqi;
+    list-style: none;
+    container-type: inline-size;
+    background: color-mix(in srgb, var(--bd) 22%, var(--ln-bg-3));
+    color: var(--ln-ink);
+  }
+  .pa-flow li {
+    padding: 2.5cqi 4cqi;
+    border-radius: var(--radius-1);
+    background: var(--ln-bg);
+    font-size: clamp(0.75rem, 5.5cqi, 1rem);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .pa-flow li:last-child {
+    background: var(--bd);
+    color: #fff;
+  }
   .pc-live {
     margin: 0;
     position: relative;
     z-index: 1;
     font-size: var(--text-sm);
   }
-  .pc-live a {
+  /* The button: white on the project's accent (every accent is at least 5:1 against white). */
+  .pc-go {
     display: inline-flex;
     align-items: center;
-    min-height: 24px;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-    color: var(--ln-accent);
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-full);
+    font-weight: 700;
+    color: #fff;
+    background: var(--ac, var(--ln-accent));
+    transition:
+      transform var(--dur-quick) var(--ease-out),
+      opacity var(--dur-quick) var(--ease-out);
+  }
+  .pc-go:focus-visible {
+    outline: var(--focus-width) solid var(--ln-ink);
+    outline-offset: var(--focus-offset);
+  }
+  @media (hover: hover) {
+    .pc-go:hover {
+      opacity: 0.88;
+    }
+  }
+  .pc-go:active {
+    transform: scale(0.97);
   }
 
   /* Body */
@@ -305,8 +379,9 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
     min-width: 0;
   }
   body.ln .pc-title {
-    font-size: var(--text-lg);
-    font-weight: 700;
+    font-size: var(--text-xl);
+    font-weight: 800;
+    letter-spacing: var(--tracking-title);
   }
   .pc-k {
     display: flex;
@@ -329,6 +404,11 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
     font-size: var(--text-sm);
     line-height: var(--leading-normal);
     color: var(--ln-ink-2);
+  }
+  /* The button is 44px tall, so it gets one step more air than the text lines around it. */
+  .pc-body > .pc-live {
+    margin-top: var(--space-2);
+    margin-bottom: var(--space-2);
   }
   .pc-meta,
   .pc-stack {
@@ -377,11 +457,11 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
         translate: calc(var(--move-md) * -1) calc(var(--move-md) * -1);
       }
     }
-    .pc:is(:focus-within) .pa-game .pa-dev {
+    .pc:is(:focus-within) :is(.pa-game, .pa-console) .pa-dev {
       translate: -50% calc(-50% - var(--move-sm));
     }
     @media (hover: hover) {
-      .pc:is(:hover, :focus-within) .pa-game .pa-dev {
+      .pc:is(:hover, :focus-within) :is(.pa-game, .pa-console) .pa-dev {
         translate: -50% calc(-50% - var(--move-sm));
       }
     }
@@ -394,18 +474,37 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
     .pc:active .pa-browser .pa-dev {
       translate: 0 0;
     }
-    .pc:active .pa-game .pa-dev {
+    .pc:active :is(.pa-game, .pa-console) .pa-dev {
       translate: -50% -50%;
     }
-    body.ln .pc-title {
-      font-size: var(--text-xl);
+    /* card lift: the whole panel rises a step (transform only) */
+    .pc-art {
+      transition: transform var(--dur-base) var(--ease-out);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .pc:focus-within .pc-art {
+        transform: translateY(calc(var(--move-sm) * -1));
+      }
+      @media (hover: hover) {
+        .pc:hover .pc-art {
+          transform: translateY(calc(var(--move-sm) * -1));
+        }
+      }
+      .pc:active .pc-art {
+        transform: translateY(0);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pc-art {
+        transition: none;
+      }
     }
     /* Even lines (WO-027): the card and its body take their rows from the rail (subgrid: art,
        title, kind, tagline, platforms, stack), so each row starts at the same height on every
        card, and the stack hairline is level across the rail whatever each card says above it.
        Rows carry no gaps; the spacing is margins. */
     .pc {
-      grid-row: span 6;
+      grid-row: span 7;
       grid-template-rows: subgrid;
       gap: 0;
     }
@@ -413,20 +512,38 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
       margin-bottom: var(--space-4);
     }
     .pc-body {
-      grid-row: span 5;
+      grid-row: span 6;
       grid-template-rows: subgrid;
       gap: 0;
     }
     .pc-body > * + * {
       margin-top: var(--space-1);
     }
+    /* Each line owns its row (a card with no live link leaves its button row empty), so the
+       platforms never fall into the stack's row and the rule stays level across the rail. */
+    .pc-title {
+      grid-row: 1;
+    }
+    .pc-k {
+      grid-row: 2;
+    }
+    .pc-tag {
+      grid-row: 3;
+    }
+    .pc-live {
+      grid-row: 4;
+    }
+    .pc-meta {
+      grid-row: 5;
+    }
     .pc-stack {
+      grid-row: 6;
       display: block;
-      padding-top: var(--space-2);
       border-top: var(--ln-hairline);
     }
     .pc-body > .pc-stack {
-      margin-top: var(--space-2);
+      margin-top: var(--space-3);
+      padding-top: var(--space-3);
     }
   }
 </style>

@@ -54,9 +54,11 @@ gallery:
         caption: 'The troubleshooter: fix something that looks wrong.',
         shape: wide,
       }
+stats:
+  - { value: '4,068', label: 'internal links and anchors, all checked to resolve' }
 demo: none
 accent: '#9a3412'
-order: 4
+order: 1
 featured: false
 status: ready
 ---

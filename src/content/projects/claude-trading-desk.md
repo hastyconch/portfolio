@@ -54,6 +54,38 @@ engineering:
       title: 'Built by agents against a spec',
       body: 'A strategist session plus product, design and coding subagents, with the written spec as their contract. The build came with 166 engine tests and 32 dashboard tests.',
     }
+cover:
+  frame: browser
+  backdrop: '#0f4c4d'
+  mockup: true
+  image: ../../assets/projects/claude-trading-desk/01-floor.webp
+  alt: 'The Floor, the desk dashboard in demo mode: a book value of about 1,047 CAD against a benchmark, a performance chart of three books, a ticker tape, the action queue and a labelled DEMO, FIXTURE DATA badge.'
+gallery:
+  title: 'Screens'
+  intro: 'The dashboard in demo mode. Every number on these screens is invented.'
+  items:
+    - {
+        image: ../../assets/projects/claude-trading-desk/02-ledger-reasoning.webp,
+        alt: 'A day in the decision ledger: the ranked signals, the rules and overlay proposals, and the Scout, Strategist and Skeptic messages explaining the call.',
+        caption: "The decision ledger, with each agent's reasoning, on invented demo data.",
+        shape: wide,
+      }
+    - {
+        image: ../../assets/projects/claude-trading-desk/03-orders-agents.webp,
+        alt: 'The lower Floor: orders filled or blocked by the gates with the reason, the four agents with their model and cost, and the allocation against target.',
+        caption: 'Orders, the gates that blocked some, and the agents, on invented demo data.',
+        shape: wide,
+      }
+flow:
+  - Scout reads the news
+  - Strategist proposes a trade
+  - Skeptic can veto it
+  - Risk engine checks the order
+  - I approve it on my phone
+stats:
+  - { value: '4', label: 'Claude agents on the desk' }
+  - { value: '1 tap', label: 'to approve each real order' }
+  - { value: '4', label: 'orders a day, at most' }
 demo: none
 accent: '#0f4c4d'
 order: 6
