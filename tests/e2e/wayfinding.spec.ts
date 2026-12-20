@@ -28,16 +28,12 @@ async function press(page: Page, target: Locator) {
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 }
 
-test('work crumb follows the pane', async ({ page, isMobile }) => {
-  await page.goto('/');
-  // The hero shows no crumb and marks no section.
-  await expect(section(page)).toBeHidden();
-  await expect(page.locator('.np-nav a[aria-current]')).toHaveCount(0);
-
-  await scrollTo(page, '#work');
+test('work page crumb follows the pane', async ({ page, isMobile }) => {
+  await page.goto('/work');
+  // The Work page names itself in the crumb from the start and marks its nav link.
   await expect(section(page)).toBeVisible();
   await expect(section(page).getByRole('link')).toHaveText('Work');
-  await expect(section(page).getByRole('link')).toHaveAttribute('href', '#work');
+  await expect(section(page).getByRole('link')).toHaveAttribute('href', '/work');
   const workLinks = page.locator('.np-nav a[aria-current="true"]');
   await expect(workLinks).toHaveCount(2); // the laptop links and the phone menu
   for (const a of await workLinks.all()) await expect(a).toHaveText('Work');
@@ -54,17 +50,25 @@ test('work crumb follows the pane', async ({ page, isMobile }) => {
     await expect(current).toHaveText('Grocer loyalty');
     await expect(crumbs(page).locator('.np-count')).toHaveText('2 / 4');
   }
+});
 
-  // Past Work, the crumb and the nav link follow the next section.
+test('home crumb follows the section', async ({ page }) => {
+  await page.goto('/');
+  // The hero shows no crumb and marks no section.
+  await expect(section(page)).toBeHidden();
+  await expect(page.locator('.np-nav a[aria-current]')).toHaveCount(0);
   await scrollTo(page, '#projects');
   await expect(section(page).getByRole('link')).toHaveText('Projects');
+  await expect(section(page).getByRole('link')).toHaveAttribute('href', '#projects');
   await expect(item(page)).toBeHidden();
   await expect(page.locator('.np-links a[aria-current]')).toHaveText('Projects');
+  await scrollTo(page, '#music');
+  await expect(section(page).getByRole('link')).toHaveText('Music');
 });
 
 test('stepper moves between engagements', async ({ page, isMobile }) => {
   test.skip(!!isMobile, 'the stepper is for 760px and up');
-  await page.goto('/');
+  await page.goto('/work');
   await scrollTo(page, '#work .wk', 0);
   const current = crumbs(page).locator('[aria-current="location"]');
   await expect(current).toHaveText('Airline loyalty');
@@ -125,8 +129,10 @@ test('project switcher', async ({ page, isMobile }) => {
   );
   await expect(marked).toHaveText('Projects');
   if (!isMobile) {
-    await expect(page.getByRole('link', { name: 'Next project: Felt & Tiles' })).toBeVisible();
-    await expect(crumbs(page).locator('.np-count')).toHaveText(`2 / ${projects}`);
+    await expect(
+      page.getByRole('link', { name: 'Next project: Gamedev Knowledge Base' }),
+    ).toBeVisible();
+    await expect(crumbs(page).locator('.np-count')).toHaveText(`3 / ${projects}`);
   }
 
   const trigger = crumbs(page).getByRole('button', { name: 'Billable., switch project' });
@@ -167,7 +173,7 @@ test('project switcher', async ({ page, isMobile }) => {
 // a button), and the jump list closes once focus moves on past it.
 test('crumb trigger names its action', async ({ page, isMobile }) => {
   if (!isMobile) {
-    await page.goto('/');
+    await page.goto('/work');
     await scrollTo(page, '#work .wk', 0);
     await expect(
       crumbs(page).getByRole('button', { name: /switch engagement$/ }),
@@ -221,7 +227,7 @@ test('phone crumb', async ({ page, isMobile }) => {
       .filter((el) => el.checkVisibility())
       .map((el) => el.textContent!.trim()),
   );
-  expect(shown).toEqual(['Projects', '/', 'Felt & Tiles', `3 / ${projects}`]);
+  expect(shown).toEqual(['Projects', '/', 'Felt & Tiles', `2 / ${projects}`]);
   await expect(crumbs(page).locator('.np-count')).toBeVisible();
   await expect(crumbs(page).locator('.np-arrow').first()).toBeHidden();
   const bar = await page.locator('.np-bar').boundingBox();
@@ -237,13 +243,11 @@ test('phone crumb', async ({ page, isMobile }) => {
 test("in-page links don't pile up history", async ({ page, isMobile }) => {
   await page.goto('/');
   const before = await page.evaluate(() => history.length);
-  for (const id of ['resume', 'work']) {
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await page.locator(`#hero a[href="#${id}"]`).click();
-    await expect(page).toHaveURL(new RegExp(`#${id}$`));
-    await expect(page.locator(`#${id}`)).toBeInViewport();
-  }
-  for (const id of ['work', 'projects', 'music', 'resume', 'contact']) {
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.locator('#hero a[href="#projects"]').click();
+  await expect(page).toHaveURL(/#projects$/);
+  await expect(page.locator('#projects')).toBeInViewport();
+  for (const id of ['projects', 'music', 'contact']) {
     if (isMobile) {
       await page.locator('.np-menu summary').click();
       await page.locator(`.np-menu-list a[href="#${id}"]`).click();
@@ -253,6 +257,8 @@ test("in-page links don't pile up history", async ({ page, isMobile }) => {
     await expect(page).toHaveURL(new RegExp(`#${id}$`));
   }
   expect(await page.evaluate(() => history.length)).toBe(before);
+  // Work is its own page: the header links to it.
+  await expect(page.locator('.np-links a[href="/work"]')).toHaveText('Work');
 });
 
 test('toc marks section', async ({ page }) => {
@@ -317,7 +323,7 @@ test('sections land under the header', async ({ page, isMobile }) => {
     await page.waitForTimeout(50);
   }
   await page.waitForLoadState('networkidle');
-  for (const id of ['work', 'projects', 'music', 'resume']) {
+  for (const id of ['projects', 'music']) {
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     if (isMobile) {
       await page.locator('.np-menu summary').click();
@@ -358,7 +364,7 @@ test('every section lands at the same place', async ({ page, isMobile }) => {
     }
     await page.waitForLoadState('networkidle');
     const lands: Record<string, number> = {};
-    for (const id of ['work', 'projects', 'music']) {
+    for (const id of ['projects', 'music']) {
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       if (isMobile) {
         await page.locator('.np-menu summary').click();
@@ -453,7 +459,8 @@ test('focus survives end of list', async ({ page, isMobile }) => {
   await expect(fwd).toBeFocused();
   expect(await page.locator('#rail').evaluate((r) => r.scrollLeft)).toBe(left);
 
-  // Home stepper: step to the end of the list.
+  // Work page stepper: step to the end of the list.
+  await page.goto('/work');
   await scrollTo(page, '#work .wk', 3);
   const next = page.locator('button.np-next');
   await expect(next).toHaveAccessibleName('Next: More client work');
@@ -467,14 +474,13 @@ test('focus survives end of list', async ({ page, isMobile }) => {
   await page.keyboard.press('Enter');
   await expect(next).toBeFocused();
 
-  // Scrolling out of Work while the stepper holds focus keeps it shown until focus moves on.
-  await scrollTo(page, '#projects');
-  await expect(section(page).getByRole('link')).toHaveText('Projects');
+  // Scrolling out of the panes while the stepper holds focus keeps it shown until focus moves on.
+  await scrollTo(page, '#resume');
+  await expect(section(page).getByRole('link')).toHaveText('Work');
   await expect(item(page)).toBeVisible();
   await expect(next).toBeFocused();
   await page.keyboard.press('Tab');
   expect(await onBody()).toBe(false);
-  await expect(item(page)).toBeHidden();
 });
 
 // WO-033: nor over a page that scrolls under it.
@@ -619,14 +625,14 @@ test('cold deep links jump', async ({ page, isMobile }) => {
 test('crumb keeps its name at 320', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'the folded crumb is for phones');
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto('/projects/travel-planner/');
+  await page.goto('/projects/felt-and-tiles/');
   const name = crumbs(page).locator('.np-item');
   await expect(name).toBeVisible();
   expect((await name.boundingBox())!.width, 'the project name').toBeGreaterThanOrEqual(40);
   const bar = await page.locator('.np-bar').boundingBox();
   expect(bar!.height).toBeLessThanOrEqual(61);
   // WO-033: and under WCAG 1.4.12 text spacing, on both narrow-crumb case studies.
-  for (const slug of ['travel-planner', 'billable']) {
+  for (const slug of ['felt-and-tiles', 'billable']) {
     await page.goto(`/projects/${slug}/`);
     await page.addStyleTag({
       content:
@@ -649,10 +655,8 @@ test('crumb keeps its name at 320', async ({ page, isMobile }) => {
 test('crumb never runs under Menu at 320', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Menu is the phone header');
   const sections = [
-    ['work', 'Work'],
     ['projects', 'Projects'],
     ['music', 'Music'],
-    ['resume', 'Résumé'],
   ];
   const link = section(page).getByRole('link');
   const text = link.locator('.np-sec-t');

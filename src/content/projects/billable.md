@@ -83,7 +83,7 @@ gallery:
       }
 demo: billable
 accent: '#2f7d32'
-order: 2
-featured: true
+order: 3
+featured: false
 status: ready
 ---

@@ -5,35 +5,12 @@
     "headline": "I lead products with AI, and build them too.",
     "roleLine": "Product, Deloitte Digital · since 2019",
     "location": "Toronto, Canada",
-    "intro": "I've spent seven years leading product on client programs: airline and grocer loyalty apps, retail data, consent capture and healthcare scheduling. Now I also build my own apps and games with AI, and I make music.",
-    "pillars": [
-      {
-        "title": "Product lead on client programs",
-        "body": "Discovery, requirements and release planning with design, engineering, security and testing teams, for clients in travel, retail, privacy and healthcare."
-      },
-      {
-        "title": "AI in how teams build software",
-        "body": "I look at where AI changes a client's delivery, choose the tools, define new ways of working and pilot them with the teams."
-      },
-      {
-        "title": "Apps and games I build myself",
-        "body": "Web apps, iOS apps and games, designed and shipped with AI. I can explain every layer of the stack."
-      }
-    ],
     "links": [
       {
         "label": "GitHub",
         "href": "https://github.com/hastyconch"
-      },
-      {
-        "label": "LinkedIn",
-        "href": "#contact"
-      },
-      {
-        "label": "Email",
-        "href": "#contact"
       }
     ],
-    "status": "placeholder"
+    "status": "ready"
   }
 ]

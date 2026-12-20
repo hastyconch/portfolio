@@ -1,0 +1,62 @@
+---
+title: Design Knowledge Base
+tagline: What good design looks like when AI agents build interfaces, and how to get there.
+category: tool
+year: '2026'
+platforms: [Web]
+live: https://design-knowledge-base.pages.dev
+problem: Interfaces built by AI agents tend to look the same. I distilled thirteen open-source design skills, specs and component libraries into one map I can brief an agent from, review work against and use to fix anything that looks generic.
+features:
+  - Principles for what makes a design not look AI-made, for taste and art direction, and for briefing agents.
+  - Foundations for typography, colour, layout and spacing, motion, surfaces and depth, copy and voice, and accessibility.
+  - An anti-slop catalogue of tells, with the rules that detect them.
+  - Playbooks for a new-UI kickoff and a review checklist, and templates for a design brief and a DESIGN.md file.
+  - 'A companion site with interactive views: a tell spotter, detector rules, a troubleshooter, a motion lab and checklists.'
+stack:
+  - {
+      layer: Content,
+      tech: 'Plain Markdown folders',
+      why: 'Principles, foundations, anti-slop, playbooks and templates, so a page can be opened on its own or handed to an agent.',
+    }
+  - {
+      layer: Site,
+      tech: Astro,
+      why: 'The same content with interactive views, rendered from the Markdown.',
+    }
+  - { layer: Hosting, tech: 'Cloudflare Pages', why: 'A static site with its own address.' }
+engineering:
+  - {
+      title: 'A map, not an encyclopedia',
+      body: 'Open the one page you need: the README routes by intent, such as start a new screen, brief an agent, review before shipping or fix something generic.',
+    }
+  - {
+      title: 'Checked against Google’s DESIGN.md linter',
+      body: 'Both DESIGN.md files in the knowledge base pass Google’s official @google/design.md lint tool with no errors or warnings.',
+    }
+cover:
+  frame: browser
+  backdrop: '#1d4e89'
+  image: ../../assets/projects/design-knowledge-base/01-home.png
+  alt: 'The Design Knowledge Base home page.'
+gallery:
+  title: 'Screens'
+  intro: 'Captured from the live site.'
+  items:
+    - {
+        image: ../../assets/projects/design-knowledge-base/02-tells.png,
+        alt: 'The tells catalogue of the Design Knowledge Base.',
+        caption: 'The tells that make a design look AI-made.',
+        shape: wide,
+      }
+    - {
+        image: ../../assets/projects/design-knowledge-base/03-rules.png,
+        alt: 'The detector rules view of the Design Knowledge Base.',
+        caption: 'Detector rules.',
+        shape: wide,
+      }
+demo: none
+accent: '#1d4e89'
+order: 5
+featured: false
+status: ready
+---

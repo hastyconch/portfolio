@@ -1,0 +1,62 @@
+---
+title: Claude Trading Desk
+tagline: Claude agents trade my real brokerage account. They research, decide and send each order to my phone for a one-tap approval.
+category: tool
+year: '2026'
+platforms: [Web dashboard, Brokerage account]
+problem: I wanted Claude to run part of my actual portfolio, not a simulation. The desk is connected to my Questrade account with real money in it. Each market day Claude agents read the market, decide whether to buy, sell or hold, and send the order to the account. Questrade requires a person to approve every order, so the final step is a tap on my phone.
+features:
+  - Connected to my real Questrade account. A sync on my Mac reads balances, positions and fills every minute in market hours, and the desk plans from the account as it actually is.
+  - Claude makes the call. A Strategist agent (Opus) proposes a trade or says no trade, a Skeptic agent (Sonnet) can veto it, and a Scout reads the news and a Reporter writes up the day.
+  - Real orders, one tap. An approved decision goes to Questrade as a day limit order for whole shares, and I approve it in the Questrade app. The desk then tracks the order and records the fill.
+  - Runs itself every weekday. A morning check tests the engine, account data, prices and kill switch before the open, redeploys once if something is down, and opens an alert if it still fails.
+  - A trading-floor dashboard, the Floor, shows the real book, the decision ledger with each agent's reasoning, the risk panel and performance since the start.
+  - Two paper books, buy-and-hold and rules-only, run beside the real one so I can see whether Claude's decisions beat doing nothing.
+  - The dashboard sits behind a sign-in and the repository is private, so there is no public demo.
+planned:
+  - A personal finance planner alongside the desk.
+  - Unattended execution with a broker that allows it, only after the go, hold and stop gates I set in advance are met.
+stack:
+  - {
+      layer: Engine,
+      tech: 'Python 3.12 · FastAPI · SSE · SQLite',
+      why: 'The engine runs in a Cloudflare Container and streams to the dashboard.',
+    }
+  - {
+      layer: Broker,
+      tech: 'Questrade MCP · Claude Code · desk-sync',
+      why: 'A small client on my Mac reads the account and sends each approved order through Questrade, so the broker sign-in never leaves my machine.',
+    }
+  - {
+      layer: Dashboard,
+      tech: 'React · Vite · Cloudflare Pages',
+      why: 'A trading-floor view of everything derived from the ledger.',
+    }
+  - {
+      layer: Agents,
+      tech: 'Claude (Haiku, Opus, Sonnet)',
+      why: 'Cheaper models read the news and write the report; the strongest proposes trades and a middle model plays skeptic.',
+    }
+engineering:
+  - {
+      title: 'Claude decides, code guards the money',
+      body: 'The agents make the decision. A deterministic risk engine then checks every order against a whitelist of ETFs, a price band, quote freshness, and position, turnover and loss limits. The kill switch is its own module and trips itself at a drawdown limit. Any error fails closed, with no order.',
+    }
+  - {
+      title: 'An order goes out exactly once',
+      body: 'A guard lets Claude Code make only one call, the order with exactly the arguments on its ticket, once. An unclear result is reported as "check the Questrade app" and never retried, and stale account data means no real orders that day.',
+    }
+  - {
+      title: 'An append-only ledger',
+      body: 'Every decision goes into a hash-chained SQLite ledger, and everything on the dashboard is derived from it.',
+    }
+  - {
+      title: 'Built by agents against a spec',
+      body: 'A strategist session plus product, design and coding subagents, with the written spec as their contract. The build came with 166 engine tests and 32 dashboard tests.',
+    }
+demo: none
+accent: '#0f4c4d'
+order: 6
+featured: false
+status: ready
+---

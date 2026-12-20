@@ -28,7 +28,7 @@ test('nav links are plain section names', async ({ page, isMobile }) => {
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Sections' });
   if (isMobile) await nav.getByText('Menu').click();
-  for (const name of ['Work', 'Projects', 'Music', 'Résumé', 'Contact']) {
+  for (const name of ['Projects', 'Music', 'Work', 'Contact']) {
     await expect(nav.getByRole('link', { name, exact: true }).first()).toBeVisible();
   }
 });

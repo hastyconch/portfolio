@@ -19,13 +19,15 @@ interface Props {
 }
 const { profile, home, section, project } = Astro.props;
 const base = home ? '' : '/';
+// Projects and Music are sections of the home page; Work is its own page (client work and the
+// résumé); Contact is the footer, on every page.
+const onWork = section === 'work';
 const links = [
-  { id: 'work', label: 'Work' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'music', label: 'Music' },
-  { id: 'resume', label: 'Résumé' },
-  { id: 'contact', label: 'Contact' },
-].map((l) => ({ ...l, href: `${base}#${l.id}` }));
+  { id: 'projects', label: 'Projects', href: `${base}#projects` },
+  { id: 'music', label: 'Music', href: `${base}#music` },
+  { id: 'work', label: 'Work', href: '/work' },
+  { id: 'contact', label: 'Contact', href: onWork ? '#contact' : `${base}#contact` },
+];
 const here = links.find((l) => l.id === section);
 
 const { work, projects, songs, features } = await getSiteContent();
@@ -33,9 +35,9 @@ const { work, projects, songs, features } = await getSiteContent();
 // the same band, so there is no cream strip over it (WO-029).
 const songId = Astro.url.pathname.match(/^\/music\/([^/]+)\/?$/)?.[1];
 const song = [...songs, ...features].find((s) => s.id === songId);
-// Home: Work's demo engagements, then the compact list. Labels are the crumb's short names.
+// The Work page: its demo engagements, then the compact list. Labels are the crumb's short names.
 const featured = work.filter((w) => w.data.demo !== 'none');
-const stops = home
+const stops = onWork
   ? [
       ...featured.map((w) => ({ target: `work-${w.id}`, label: w.data.short ?? w.data.title })),
       ...(featured.length < work.length
@@ -77,6 +79,7 @@ const thumbs = cur
 <header
   class:list={['np', { 'ln-dark': song }]}
   data-home={home ? '' : undefined}
+  data-page={onWork ? 'work' : undefined}
   data-deep={cur ? '' : undefined}
   data-band={song ? '' : undefined}
   style={song ? `--c1: ${song.data.artColors[0]}` : undefined}
@@ -94,7 +97,7 @@ const thumbs = cur
           <span class="np-sep" aria-hidden="true">
             /
           </span>
-          <a class="np-sec" href={here?.href ?? '#work'}>
+          <a class="np-sec" href={here?.href ?? '/work'}>
             <span class="np-sec-t">{here?.label}</span>
           </a>
         </li>
@@ -390,7 +393,7 @@ const thumbs = cur
   const prevB = header.querySelector<HTMLButtonElement>('button.np-prev');
   const nextB = header.querySelector<HTMLButtonElement>('button.np-next');
   const count = header.querySelector<HTMLElement>('.np-count');
-  let section = '';
+  let section = header.dataset.page ?? '';
   let item = -1;
   let pending: number | null = null;
 
@@ -1086,7 +1089,8 @@ const thumbs = cur
       min-width: 0;
     }
     /* Home: the section only; the engagement stepper and list are for wider screens. */
-    .np[data-home] .np-c-item {
+    .np[data-home] .np-c-item,
+    .np[data-page] .np-c-item {
       display: none;
     }
   }

@@ -26,5 +26,4 @@ entrances, no looping animation).
 | `Resume`                  | HTML résumé with print styles                                         |
 | `Footer`                  | Contact (`#contact`)                                                  |
 
-All copy comes from `getSiteContent()` (`src/lib/content.ts`). Placeholder content shows the
-`Placeholder` marker; `planned` items are labelled "Planned".
+All copy comes from `getSiteContent()` (`src/lib/content.ts`). `planned` items are labelled "Planned".

@@ -7,7 +7,6 @@ spotify: 'https://open.spotify.com/track/2S65pLNp2D6FziCSa7P7GE'
 art: ../../assets/music/dont-ask-me-to-stay.webp
 artAlt: 'Cover art: a car lit blue and orange at night, with the title “Don’t ask me to stay”.'
 artColors: ['#3b1f2b', '#e07a5f']
-meaning: 'The story behind this song is on its way.'
 lyrics:
   - { 'section': 'Verse 1', 'line': 'Pull up to the venue, show me how you want it' }
   - { 'line': 'I’ll show you all my dance moves show you how I flaunt it' }
@@ -56,5 +55,5 @@ lyrics:
   - { 'line': 'I came to understand the messages in place' }
   - { 'line': 'I just needed you to show me the way' }
 order: 8
-status: placeholder
+status: ready
 ---

@@ -15,5 +15,5 @@ skills: [Discovery, Requirements, Agile delivery, Loyalty]
 demo: airline
 demoFrame: phone
 order: 1
-status: placeholder
+status: ready
 ---

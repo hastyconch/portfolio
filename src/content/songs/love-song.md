@@ -7,7 +7,6 @@ spotify: 'https://open.spotify.com/track/4W297mjLP4FRI695332kkX'
 art: ../../assets/music/love-song.webp
 artAlt: 'Cover art: a red painted heart held up by a figure drawn in black, with the words “love song”.'
 artColors: ['#7a1f4b', '#ffb3a7']
-meaning: 'The story behind this song is on its way.'
 lyrics:
   - { 'section': 'Verse 1', 'line': 'Clock had struck nine' }
   - { 'line': 'Sat my homie down, it was story time' }
@@ -60,5 +59,5 @@ lyrics:
   - { 'line': 'Both wanted to stay but in the end of it' }
   - { 'line': 'Don’t expect a love song, I’ll just get the words wrong' }
 order: 3
-status: placeholder
+status: ready
 ---

@@ -28,17 +28,8 @@
         ]
       },
       {
-        "org": "Video streaming & conferencing startup",
-        "title": "Intern",
-        "start": "Placeholder",
-        "end": "Placeholder",
-        "bullets": ["Placeholder: details to come from the owner."]
-      },
-      {
         "org": "Digital agency",
         "title": "Intern",
-        "start": "Placeholder",
-        "end": "Placeholder",
         "bullets": [
           "Learned the fundamentals of coding and digital delivery; found the path into technology."
         ]
@@ -86,12 +77,7 @@
         ]
       }
     ],
-    "education": [
-      {
-        "school": "Placeholder",
-        "detail": "Degree and years to come from the owner."
-      }
-    ],
-    "status": "placeholder"
+    "education": [],
+    "status": "ready"
   }
 ]

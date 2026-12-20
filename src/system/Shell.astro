@@ -19,11 +19,23 @@ interface Props {
   description?: string;
   /** true on the one-page home, so nav links are plain fragments */
   home?: boolean;
+  /** false where no display-font text is in the first paint, so the font doesn't race the LCP image */
+  preloadDisplay?: boolean;
+  /** false where an image is the LCP, so the body font doesn't compete with it for bandwidth */
+  preloadBody?: boolean;
   noindex?: boolean;
   /** a case study's project id, for the header's crumb, stepper and jump list */
   project?: string;
 }
-const { title, description, home = false, noindex = false, project } = Astro.props;
+const {
+  title,
+  description,
+  home = false,
+  noindex = false,
+  project,
+  preloadDisplay = true,
+  preloadBody = true,
+} = Astro.props;
 const { profile, projects } = await getSiteContent();
 // The section a deep page belongs to: its nav link is marked and its crumb shown.
 const path = Astro.url.pathname;
@@ -31,7 +43,9 @@ const section = path.startsWith('/projects/')
   ? 'projects'
   : path.startsWith('/music/')
     ? 'music'
-    : undefined;
+    : path.replace(/\/$/, '') === '/work'
+      ? 'work'
+      : undefined;
 // Cross-document view transitions (WO-019, CSS in liner.css). This runs before first render:
 // between case studies it sets the direction (`fwd` or `back`, from the projects order), and
 // between a project card and its case study it names that one art `art-<id>` so it morphs.
@@ -45,8 +59,12 @@ const fullTitle = title ? `${title} · ${profile.name}` : `${profile.name} · ${
   noindex={noindex}
   bodyClass="ln"
 >
-  <link slot="head" rel="preload" href={bricolageFont} as="font" type="font/woff2" crossorigin />
-  <link slot="head" rel="preload" href={dmSansFont} as="font" type="font/woff2" crossorigin />
+  {preloadDisplay && (
+    <link slot="head" rel="preload" href={bricolageFont} as="font" type="font/woff2" crossorigin />
+  )}
+  {preloadBody && (
+    <link slot="head" rel="preload" href={dmSansFont} as="font" type="font/woff2" crossorigin />
+  )}
   {project && <link slot="head" rel="expect" href="#cs-art" blocking="render" />}
   <script slot="head" is:inline define:vars={{ order }}>
     const at = (u) => new URL(u, location.href).pathname;

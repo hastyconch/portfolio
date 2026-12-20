@@ -4,7 +4,7 @@ import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-/** `ready` = real copy; `placeholder` = owner input pending (rendered with a visible marker). */
+/** `ready` = real copy; `placeholder` = owner input pending (never rendered: such content is hidden). */
 const status = z.enum(['ready', 'placeholder']);
 
 const profile = defineCollection({
@@ -12,10 +12,8 @@ const profile = defineCollection({
   schema: z.object({
     name: z.string(),
     headline: z.string(),
-    intro: z.string(),
     location: z.string(),
     roleLine: z.string(),
-    pillars: z.array(z.object({ title: z.string(), body: z.string() })),
     links: z.array(z.object({ label: z.string(), href: z.string() })),
     status,
   }),
@@ -65,29 +63,20 @@ const projects = defineCollection({
       category: z.enum(['app', 'game', 'tool']),
       year: z.string(),
       platforms: z.array(z.string()),
-      live: z.string().url().optional(), // the running app, when it has a public address
+      live: z.string().url().optional(), // the running app, when it has a public address (rendered as "Visit the live site")
       problem: z.string(),
       features: z.array(z.string()),
       planned: z.array(z.string()).default([]), // honesty: roadmap items, labelled as planned
       stack: z.array(stackItem),
       engineering: z.array(z.object({ title: z.string(), body: z.string() })),
-      demo: z.enum([
-        'billable',
-        'travel',
-        'parking',
-        'fashion',
-        'mahjong',
-        'boxscores',
-        'tcg',
-        'none',
-      ]),
+      demo: z.enum(['billable', 'mahjong', 'none']),
       accent: z.string(), // brand-ish colour for cards; must pass contrast when used for text
       order: z.number(),
       featured: z.boolean().default(false),
       // The project's own screen, shown on its card and as the case-study hero, in a device
       // frame on a backdrop from the app's palette. `image` is a committed screenshot; `slot`
       // names a file the owner drops into src/assets/projects/<id>/ (see the README there).
-      // With neither, the frame shows a designed "Screenshots coming" state.
+      // With neither, the card shows a designed title mark, never a placeholder.
       cover: z
         .object({
           frame: z.enum(['phone', 'browser', 'game']),
@@ -157,13 +146,13 @@ const resume = defineCollection({
       z.object({
         org: z.string(),
         title: z.string(),
-        start: z.string(),
-        end: z.string(),
+        start: z.string().optional(),
+        end: z.string().optional(),
         bullets: z.array(z.string()),
       }),
     ),
     capabilities: z.array(z.object({ group: z.string(), items: z.array(z.string()) })),
-    education: z.array(z.object({ school: z.string(), detail: z.string() })),
+    education: z.array(z.object({ school: z.string(), detail: z.string() })).default([]),
     status,
   }),
 });

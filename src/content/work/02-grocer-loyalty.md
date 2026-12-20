@@ -14,5 +14,5 @@ skills: [Loyalty, Personalization, Agile delivery]
 demo: grocer
 demoFrame: phone
 order: 2
-status: placeholder
+status: ready
 ---

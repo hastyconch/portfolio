@@ -14,5 +14,5 @@ skills: [AI strategy, Change management, Prototyping]
 demo: none
 demoFrame: none
 order: 8
-status: placeholder
+status: ready
 ---

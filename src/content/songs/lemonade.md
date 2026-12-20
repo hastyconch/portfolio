@@ -7,7 +7,6 @@ spotify: 'https://open.spotify.com/track/1kI083OvvpvuC6x22hciAd'
 art: ../../assets/music/misfits-ep.webp
 artAlt: 'Cover art for the Misfits EP: a Polaroid of friends on an inflatable raft on a lake, captioned “Misfits”.'
 artColors: ['#5c5a1f', '#f6e27f']
-meaning: 'The story behind this song is on its way.'
 lyrics:
   - { 'section': 'Chorus', 'line': 'Every time I sing about a sunny day' }
   - { 'line': 'The hopeless melodies and memories of lemonade' }
@@ -42,5 +41,5 @@ lyrics:
   - { 'line': 'Reminiscent of the hills by the Cali gates' }
   - { 'line': 'While dreaming of the day that all my friends can celebrate' }
 order: 5
-status: placeholder
+status: ready
 ---

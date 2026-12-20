@@ -1,9 +1,8 @@
 ---
 // Footer: contact links and the fine print.
-// WO-024: a link that isn't real yet (not http(s) or mailto) is plain text, marked "to come".
+// A link that isn't real (not http(s) or mailto) is not shown at all.
 // The arrow marks external http(s) links only; mailto gets none.
 import type { Profile } from '../lib/content';
-import Placeholder from './Placeholder.astro';
 
 interface Props {
   profile: Profile;
@@ -19,12 +18,12 @@ const real = (href: string) => external(href) || href.startsWith('mailto:');
       <h2 id="contact-h" class="ft-title">
         Get in touch
       </h2>
-      {profile.status === 'placeholder' && <Placeholder label="Some links to come" />}
     </div>
     <ul class="ft-links">
-      {profile.links.map((l) => (
-        <li>
-          {real(l.href) ? (
+      {profile.links
+        .filter((l) => real(l.href))
+        .map((l) => (
+          <li>
             <a class="ft-row" href={l.href} rel={external(l.href) ? 'noopener' : undefined}>
               <span class="ft-label">{l.label}</span>
               {external(l.href) && (
@@ -33,14 +32,8 @@ const real = (href: string) => external(href) || href.startsWith('mailto:');
                 </span>
               )}
             </a>
-          ) : (
-            <span class="ft-row ft-soon">
-              <span class="ft-label">{l.label}</span>
-              <span class="ft-soon-k">To come</span>
-            </span>
-          )}
-        </li>
-      ))}
+          </li>
+        ))}
     </ul>
   </div>
 
@@ -96,13 +89,6 @@ const real = (href: string) => external(href) || href.startsWith('mailto:');
     transition: background-color var(--dur-quick) var(--ease-out);
   }
   /* Not a link yet: the label in a quieter ink, with a note where the arrow would be. */
-  .ft-soon .ft-label {
-    color: var(--ln-ink-2);
-  }
-  .ft-soon-k {
-    font-size: var(--text-xs);
-    color: var(--ln-ink-3);
-  }
   .ft-label {
     font-family: var(--ln-display);
     font-size: var(--text-xl);

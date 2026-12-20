@@ -4,6 +4,7 @@ tagline: Learn and play Bridge and Hong Kong Mahjong.
 category: game
 year: '2026'
 platforms: [Web]
+live: https://felt-and-tiles.pages.dev
 problem: My dad plays Mahjong with his friends all the time. I built a place to learn it (and Bridge) properly, then practise against computer opponents that actually play well.
 features:
   - Seven interactive lessons per game, from "meet the tiles" to reading the table.
@@ -73,7 +74,7 @@ gallery:
       }
 demo: mahjong
 accent: '#14532d'
-order: 3
+order: 2
 featured: false
 status: ready
 ---

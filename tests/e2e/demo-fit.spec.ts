@@ -105,7 +105,7 @@ test('demo-fit phone frames drop chrome', async ({ page, isMobile }) => {
     });
   for (const width of [320, 375, 479]) {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto('/');
+    await page.goto('/work');
     const c = await chrome();
     expect(c.bezel, `${width}: no bezel`).toBe(0);
     expect(c.island, `${width}: no island`).toBe('none');
@@ -125,7 +125,7 @@ test('demo-fit phone frames drop chrome', async ({ page, isMobile }) => {
     );
   }
   await page.setViewportSize({ width: 599, height: 800 });
-  await page.goto('/');
+  await page.goto('/work');
   let c = await chrome();
   expect(c.bezel, '599: the bezel is back').toBeGreaterThan(0);
   expect(new Set(c.dots), '599: no window dots').toEqual(new Set(['none']));

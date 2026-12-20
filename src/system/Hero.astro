@@ -12,7 +12,7 @@
 // the pillars are three parallel claims, so side by side they scan as a set at a glance, the
 // notes column ends on its links, and the row costs one pillar's height instead of three. Copy,
 // the cover's size and the one display moment (the name) are unchanged. Phones keep the stack.
-// WO-032: the pillars are quiet. No rules and no bold column heads: each pillar is one run of
+// Polish: the intro and pillars are gone; one sentence and the links. WO-032 (history): the pillars were quiet. No rules and no bold column heads: each pillar is one run of
 // small text, the title run in at weight 600 and ended with a full stop, then the body in the
 // second ink. They join the notes column as one compact list under the links, at every width,
 // rather than a row of three under the hero. Beside the cover the list sits in space the notes
@@ -21,7 +21,6 @@
 // landing page's feature grid. Tablets (760 to 999px, one column) cap the sleeve at 300px wide,
 // so the name sits in the first half of the screen.
 import type { Profile } from '../lib/content';
-import Placeholder from './Placeholder.astro';
 
 interface Props {
   profile: Profile;
@@ -44,35 +43,21 @@ const contacts = ['email', 'linkedin'].flatMap((k) =>
     </div>
 
     <div class="hero-notes">
-      <p class="label hero-role">
-        {profile.roleLine}
-        {profile.status === 'placeholder' && <Placeholder />}
-      </p>
+      <p class="label hero-role">{profile.roleLine}</p>
       <h1 id="hero-title" class="hero-name">
         {profile.name}
       </h1>
       <p class="hero-headline">{profile.headline}</p>
-      <p class="hero-intro">{profile.intro}</p>
       <p class="hero-links">
-        <a class="ln-link" href="#resume">
-          Résumé
-        </a>
         {contacts.map((l) => (
           <a class="ln-link" href={l.href}>
             {l.label}
           </a>
         ))}
-        <a class="hero-quiet" href="#work">
-          See the work <span aria-hidden="true">↓</span>
+        <a class="hero-quiet" href="#projects">
+          See the projects <span aria-hidden="true">↓</span>
         </a>
       </p>
-      <dl class="hero-facts">
-        {profile.pillars.map((p) => (
-          <div>
-            <dt>{p.title}.</dt> <dd>{p.body}</dd>
-          </div>
-        ))}
-      </dl>
     </div>
   </div>
 </section>
@@ -189,10 +174,6 @@ const contacts = ['email', 'linkedin'].flatMap((k) =>
     letter-spacing: var(--tracking-title);
     text-wrap: balance;
   }
-  .hero-intro {
-    max-width: 52ch;
-    color: var(--ln-ink-2);
-  }
   .hero-links {
     display: flex;
     flex-wrap: wrap;
@@ -229,28 +210,14 @@ const contacts = ['email', 'linkedin'].flatMap((k) =>
   .hero-quiet:active {
     color: var(--ln-ink-3);
   }
-  /* The pillars: one quiet run each, title then body, at the same small size. */
-  .hero-facts {
-    display: grid;
-    gap: var(--space-3);
-    margin: 0;
-    font-size: var(--text-sm);
-    line-height: var(--leading-normal);
-  }
-  .hero-facts dt,
-  .hero-facts dd {
-    display: inline;
-    margin: 0;
-  }
-  .hero-facts dt {
-    font-weight: 600;
-    color: var(--ln-ink);
-  }
-  .hero-facts dd {
-    color: var(--ln-ink-2);
-  }
 
   /* Phones: a smaller cover and tighter spacing, so who I am fits the first screen. */
+  @media (max-width: 600px) {
+    /* name and pitch first, the cover under them */
+    .hero-notes {
+      order: -1;
+    }
+  }
   @media (max-width: 759.98px) {
     .hero {
       padding-block: var(--space-5) var(--space-7);

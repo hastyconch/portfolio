@@ -7,7 +7,6 @@ spotify: 'https://open.spotify.com/track/1d63Ry4NXEuvIPm7j7Aruy'
 art: ../../assets/music/roadhouse.webp
 artAlt: 'Cover art: runners’ shadows on a red running track seen from above, with the word “roadhouse.”'
 artColors: ['#5e1f2b', '#f2a65a']
-meaning: 'The story behind this song is on its way.'
 lyrics:
   - { 'section': 'Verse 1', 'line': 'Why don’t you tell me bout your dreams' }
   - { 'line': 'Nothing you say would be too bold' }
@@ -38,5 +37,5 @@ lyrics:
   - { 'line': 'Deep breath, clear mind, setting up the rise' }
   - { 'line': 'And when they put you in a box I know you’ll never compromise' }
 order: 2
-status: placeholder
+status: ready
 ---
