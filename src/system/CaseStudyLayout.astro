@@ -131,7 +131,7 @@ const contents = [
             )}
           </div>
           {cover?.mockup && (
-            <figcaption class="cs-hero-cap">Mock-up, with invented cards and prices.</figcaption>
+            <figcaption class="cs-hero-cap">Demo data: the numbers shown are invented.</figcaption>
           )}
         </figure>
         <div class="cs-intro">
@@ -517,12 +517,16 @@ const contents = [
     border-radius: var(--radius-2);
   }
   /* Game: a screen in a thick bezel. Concentric corners: 12 = 4 + 8. */
-  .pa-game .pa-dev {
+  .pa-game .pa-dev,
+  .pa-console .pa-dev {
     padding: var(--space-2);
     border-radius: var(--radius-3);
   }
-  .pa-game .pa-dev :global(img) {
+  .pa-game .pa-dev :global(img),
+  .pa-console .pa-dev :global(img) {
     border-radius: var(--radius-1);
+  }
+  .pa-game .pa-dev :global(img) {
     image-rendering: pixelated;
   }
   /* No screenshot: the title on a wash of the project's colour. */
@@ -680,7 +684,8 @@ const contents = [
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-4) var(--space-7);
-    margin: var(--space-2) 0 0;
+    /* the intro's gap (space-4) sets button to rule, and the padding matches it below the rule */
+    margin: 0;
     padding-top: var(--space-4);
     border-top: var(--ln-hairline);
   }

@@ -3,18 +3,18 @@ import { test, expect } from '@playwright/test';
 // Every project shows what it looks like, on its card and in its case study. A project without
 // a screenshot shows a designed title mark: nothing on the site says "coming".
 const CAPTURED = [
+  'gamedev-knowledge-base',
+  'design-knowledge-base',
   'greenhorn-quest',
   'felt-and-tiles',
   'billable',
-  'gamedev-knowledge-base',
-  'design-knowledge-base',
 ];
 const ORDER = [
+  'gamedev-knowledge-base',
+  'design-knowledge-base',
   'greenhorn-quest',
   'felt-and-tiles',
   'billable',
-  'gamedev-knowledge-base',
-  'design-knowledge-base',
   'claude-trading-desk',
 ];
 
@@ -33,16 +33,16 @@ test.describe('projects show real screens', () => {
       const mark = await art.locator('.pa-mark, .pa-flow').count();
       expect(shots + mark, `card ${i + 1} has no screen`).toBe(1);
     }
-    // Only the trading desk, whose dashboard is behind a password, has no screenshot: its card
-    // shows how an order flows instead.
-    await expect(cards.last().locator('.pa-flow li')).toHaveCount(5);
+    // The trading desk's dashboard is behind a password: its card shows the demo-mode screen,
+    // labelled as demo data.
+    await expect(cards.last().locator('.pc-feat')).toHaveText('Demo data');
     await expect(page.locator('#rail')).not.toContainText(/coming|placeholder/i);
   });
 
   test('live sites link out; the trading desk shows no live link', async ({ page }) => {
     await page.goto('/');
     const live = page.locator('#rail .pc-live a');
-    await expect(live).toHaveText([/Play it/, /Play it/, /Open it/, /Open it/]);
+    await expect(live).toHaveText([/Open it/, /Open it/, /Play it/, /Play it/]);
     for (const a of await live.all()) {
       await expect(a).toHaveAttribute('href', /^https:\/\/[a-z-]+\.pages\.dev$/);
       await expect(a).toHaveAttribute('target', '_blank');
@@ -62,8 +62,8 @@ test.describe('projects show real screens', () => {
     }
     await page.goto('/projects/claude-trading-desk/');
     await expect(page.locator('.cs-cta-a')).toHaveCount(0);
-    await expect(page.locator('.cs-hero .pa-flow li').last()).toHaveText(
-      'I approve it on my phone',
+    await expect(page.locator('.cs-hero-cap')).toHaveText(
+      'Demo data: the numbers shown are invented.',
     );
     await expect(page.locator('main')).not.toContainText(/coming|placeholder/i);
   });
@@ -293,12 +293,15 @@ test('projects rail keeps its place', async ({ page, isMobile }) => {
   expect(await rail.evaluate((r) => r.scrollLeft)).toBe(0);
 });
 
-// Greenhorn Quest, the newest project, leads the rail with its own screen.
-test('greenhorn quest leads the rail', async ({ page }) => {
+// The Gamedev Knowledge Base leads the rail with its own screen.
+test('the gamedev knowledge base leads the rail', async ({ page }) => {
   await page.goto('/');
   const first = page.locator('#rail > li').first();
-  await expect(first.locator('a.pc-link')).toHaveAttribute('href', '/projects/greenhorn-quest/');
-  await expect(first.locator('.pc-title')).toHaveText('Greenhorn Quest');
+  await expect(first.locator('a.pc-link')).toHaveAttribute(
+    'href',
+    '/projects/gamedev-knowledge-base/',
+  );
+  await expect(first.locator('.pc-title')).toHaveText('Gamedev Knowledge Base');
   await expect(first.locator('.pc-art img')).toHaveCount(1);
   await expect(first.locator('.pa-mark')).toHaveCount(0);
 });
@@ -313,4 +316,15 @@ test('the trading desk case study is honest about what it is', async ({ page }) 
   await expect(page.locator('.cs-cta-a')).toHaveCount(0);
   await expect(page.locator('.cs-planned li').first()).toBeVisible();
   await expect(page.locator('.cs-roadmap')).toContainText('Planned');
+});
+
+// Greenhorn Quest is 3D art in the game bezel: framed like Billable, never pixelated.
+test('greenhorn quest is framed as a console, without pixel-art rendering', async ({ page }) => {
+  await page.goto('/');
+  const card = page.locator('#rail > li').nth(2);
+  await expect(card.locator('.pc-art')).toHaveClass(/pa-console/);
+  await page.goto('/projects/greenhorn-quest/');
+  const img = page.locator('.cs-hero .pa-dev img');
+  await expect(page.locator('.cs-art')).toHaveClass(/pa-console/);
+  expect(await img.evaluate((el) => getComputedStyle(el).imageRendering)).not.toBe('pixelated');
 });

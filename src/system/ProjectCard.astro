@@ -73,11 +73,17 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
         <DeferredShot
           src={shot}
           alt=""
-          widths={frame === 'phone' ? [120, 240] : frame === 'game' ? [400, 800] : [320, 640]}
+          widths={
+            frame === 'phone'
+              ? [120, 240]
+              : frame === 'game' || frame === 'console'
+                ? [400, 800]
+                : [320, 640]
+          }
           sizes={
             frame === 'phone'
               ? '(min-width: 900px) 110px, 49px'
-              : frame === 'game'
+              : frame === 'game' || frame === 'console'
                 ? '(min-width: 900px) 244px, 108px'
                 : '(min-width: 900px) 302px, 133px'
           }
@@ -107,7 +113,7 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
       <span class="ln-num">{d.year}</span>
       {/* Featured only over real art (WO-029). */}
       {d.featured && shot && <span class="pc-feat">Featured</span>}
-      {cover?.mockup && <span class="pc-feat">Mock-up</span>}
+      {cover?.mockup && <span class="pc-feat">Demo data</span>}
     </p>
     <p class="pc-tag">{d.tagline}</p>
     {d.live && (
@@ -259,7 +265,8 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
       5cqi 0 #52525b;
   }
   /* Game: a screen in a thick bezel, centred. Concentric corners: 12 = 4 + 8. */
-  .pa-game .pa-dev {
+  .pa-game .pa-dev,
+  .pa-console .pa-dev {
     left: 50%;
     top: 50%;
     width: 84%;
@@ -268,8 +275,11 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
     padding: var(--space-2);
     border-radius: var(--radius-3);
   }
-  .pa-game .pa-dev :global(img) {
+  .pa-game .pa-dev :global(img),
+  .pa-console .pa-dev :global(img) {
     border-radius: var(--radius-1);
+  }
+  .pa-game .pa-dev :global(img) {
     image-rendering: pixelated;
   }
 
@@ -383,6 +393,11 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
     line-height: var(--leading-normal);
     color: var(--ln-ink-2);
   }
+  /* The button is 44px tall, so it gets one step more air than the text lines around it. */
+  .pc-body > .pc-live {
+    margin-top: var(--space-2);
+    margin-bottom: var(--space-2);
+  }
   .pc-meta,
   .pc-stack {
     font-size: var(--text-xs);
@@ -430,11 +445,11 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
         translate: calc(var(--move-md) * -1) calc(var(--move-md) * -1);
       }
     }
-    .pc:is(:focus-within) .pa-game .pa-dev {
+    .pc:is(:focus-within) :is(.pa-game, .pa-console) .pa-dev {
       translate: -50% calc(-50% - var(--move-sm));
     }
     @media (hover: hover) {
-      .pc:is(:hover, :focus-within) .pa-game .pa-dev {
+      .pc:is(:hover, :focus-within) :is(.pa-game, .pa-console) .pa-dev {
         translate: -50% calc(-50% - var(--move-sm));
       }
     }
@@ -447,7 +462,7 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
     .pc:active .pa-browser .pa-dev {
       translate: 0 0;
     }
-    .pc:active .pa-game .pa-dev {
+    .pc:active :is(.pa-game, .pa-console) .pa-dev {
       translate: -50% -50%;
     }
     body.ln .pc-title {
@@ -480,7 +495,7 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
        card, and the stack hairline is level across the rail whatever each card says above it.
        Rows carry no gaps; the spacing is margins. */
     .pc {
-      grid-row: span 6;
+      grid-row: span 7;
       grid-template-rows: subgrid;
       gap: 0;
     }
@@ -488,20 +503,38 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
       margin-bottom: var(--space-4);
     }
     .pc-body {
-      grid-row: span 5;
+      grid-row: span 6;
       grid-template-rows: subgrid;
       gap: 0;
     }
     .pc-body > * + * {
       margin-top: var(--space-1);
     }
+    /* Each line owns its row (a card with no live link leaves its button row empty), so the
+       platforms never fall into the stack's row and the rule stays level across the rail. */
+    .pc-title {
+      grid-row: 1;
+    }
+    .pc-k {
+      grid-row: 2;
+    }
+    .pc-tag {
+      grid-row: 3;
+    }
+    .pc-live {
+      grid-row: 4;
+    }
+    .pc-meta {
+      grid-row: 5;
+    }
     .pc-stack {
+      grid-row: 6;
       display: block;
-      padding-top: var(--space-2);
       border-top: var(--ln-hairline);
     }
     .pc-body > .pc-stack {
-      margin-top: var(--space-2);
+      margin-top: var(--space-3);
+      padding-top: var(--space-3);
     }
   }
 </style>

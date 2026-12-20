@@ -399,19 +399,25 @@ const [lead, ...story] = music.story.map(say);
     font-weight: 700;
     line-height: var(--leading-tight);
   }
+  /* Part one, the album: a tonal band with the cover large beside the text. On laptops the cover
+     is the width of a song's sleeve below, so both parts hang on one grid. */
   .mu-album {
     display: grid;
-    grid-template-columns: 160px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-5);
-    align-items: end;
+    align-items: center;
     margin-bottom: var(--rhythm-head);
+    padding: var(--space-5);
+    border-radius: var(--radius-2);
+    background: var(--ln-bg-2);
+    box-shadow: 0 0 0 1px var(--ln-rule);
   }
   .mu-album-art {
     display: block;
     overflow: hidden;
-    width: 160px;
-    height: 160px;
-    border-radius: var(--radius-2);
+    width: min(100%, 20rem);
+    aspect-ratio: 1;
+    border-radius: var(--radius-1);
     box-shadow: 0 0 0 1px var(--ln-rule);
     background: var(--ln-bg-3);
   }
@@ -423,8 +429,9 @@ const [lead, ...story] = music.story.map(say);
   }
   .mu-album-text {
     display: grid;
-    gap: var(--space-2);
-    max-width: var(--measure);
+    gap: var(--space-3);
+    justify-items: start;
+    max-width: 34rem;
   }
   body.ln .mu-album-t {
     font-size: var(--text-xl);
@@ -434,33 +441,42 @@ const [lead, ...story] = music.story.map(say);
   .mu-album-p {
     color: var(--ln-ink-2);
   }
+  /* The one call to action of this part: bounded, not a full-width bar. */
+  .mu-album .mu-call {
+    width: min(100%, 22rem);
+    margin-top: var(--space-2);
+  }
+  @media (min-width: 760px) {
+    .mu-album {
+      grid-template-columns: 17.5rem minmax(0, 1fr);
+      gap: var(--space-7);
+      padding: var(--space-6);
+    }
+    .mu-album-art {
+      width: 100%;
+    }
+    body.ln .mu-album-t {
+      font-size: var(--text-2xl);
+    }
+  }
+
+  /* Part two, earlier songs: quieter, under a rule. The story and links sit over the same two
+     columns as the stage below (the facts over the tracklist). */
+  .mu-story {
+    display: grid;
+    gap: var(--space-3);
+    margin-bottom: var(--rhythm-head);
+    padding-top: var(--rhythm-head);
+    border-top: var(--ln-hairline);
+  }
+  .mu-story > * {
+    max-width: var(--measure);
+  }
   body.ln .mu-earlier {
     font-size: var(--text-lg);
     font-weight: 700;
   }
-  @media (max-width: 559px) {
-    .mu-album {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-  @media (min-width: 760px) {
-    .mu-album {
-      grid-template-columns: 240px minmax(0, 1fr);
-      gap: var(--space-7);
-    }
-    .mu-album-art {
-      width: 240px;
-      height: 240px;
-    }
-  }
-  .mu-story {
-    margin-bottom: var(--rhythm-head);
-    display: grid;
-    gap: var(--space-3);
-    max-width: var(--measure);
-  }
-  /* A dek under the title: the body size on phones, one step up on laptops, at the body weight
-     and a shorter measure, so "Music" leads (WO-030). */
+  /* A dek under the heading: the body size, one step up on laptops (WO-030). */
   .mu-story-lead {
     max-width: 60ch;
     font-size: var(--text-md);
@@ -772,6 +788,22 @@ const [lead, ...story] = music.story.map(say);
         width: 100%;
       }
     }
+    .mu-story {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      column-gap: var(--space-6);
+      grid-auto-flow: row;
+    }
+    .mu-story > * {
+      grid-column: 1;
+    }
+    .mu-story > .mu-story-facts {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+      align-self: end;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-1);
+    }
     .mu-story-lead {
       font-size: var(--text-lg);
     }
@@ -831,7 +863,8 @@ const [lead, ...story] = music.story.map(say);
     }
   }
   @media (min-width: 1100px) {
-    .mu-stage {
+    .mu-stage,
+    .mu-story {
       column-gap: var(--space-8);
     }
   }

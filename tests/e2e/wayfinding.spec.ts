@@ -130,9 +130,9 @@ test('project switcher', async ({ page, isMobile }) => {
   await expect(marked).toHaveText('Projects');
   if (!isMobile) {
     await expect(
-      page.getByRole('link', { name: 'Next project: Gamedev Knowledge Base' }),
+      page.getByRole('link', { name: 'Next project: Claude Trading Desk' }),
     ).toBeVisible();
-    await expect(crumbs(page).locator('.np-count')).toHaveText(`3 / ${projects}`);
+    await expect(crumbs(page).locator('.np-count')).toHaveText(`5 / ${projects}`);
   }
 
   const trigger = crumbs(page).getByRole('button', { name: 'Billable., switch project' });
@@ -227,7 +227,7 @@ test('phone crumb', async ({ page, isMobile }) => {
       .filter((el) => el.checkVisibility())
       .map((el) => el.textContent!.trim()),
   );
-  expect(shown).toEqual(['Projects', '/', 'Felt & Tiles', `2 / ${projects}`]);
+  expect(shown).toEqual(['Projects', '/', 'Felt & Tiles', `4 / ${projects}`]);
   await expect(crumbs(page).locator('.np-count')).toBeVisible();
   await expect(crumbs(page).locator('.np-arrow').first()).toBeHidden();
   const bar = await page.locator('.np-bar').boundingBox();

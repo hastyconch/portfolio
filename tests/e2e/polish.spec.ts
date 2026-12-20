@@ -72,9 +72,9 @@ test('alignments', async ({ page, isMobile }) => {
       expect(Math.abs(x - title), 'label is flush with the title').toBeLessThanOrEqual(1);
   }
 
-  // The first project (Greenhorn Quest) has only a "Next project" link: its rule
+  // The first project (Gamedev Knowledge Base) has only a "Next project" link: its rule
   // spans the content column, from the column's start to its end.
-  await page.goto('/projects/greenhorn-quest/');
+  await page.goto('/projects/gamedev-knowledge-base/');
   const main = (await page.locator('.cs-main').boundingBox())!;
   const pager = page.locator('.cs-pager .cs-pg');
   await expect(pager).toHaveCount(1);

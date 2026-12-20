@@ -51,10 +51,10 @@ engineering:
       body: 'Foliage that turns see-through to keep Pip in view looks like a screen door inside dense trees, the castle door does not swing open, and wandering guards play their run cycle slowed down.',
     }
 cover:
-  frame: browser
+  frame: console
   backdrop: '#2d6a4f'
-  image: ../../assets/projects/greenhorn-quest/01-grove.jpg
-  alt: "Sage's Grove: four element shrines in a bright, cartoony clearing."
+  image: ../../assets/projects/greenhorn-quest/03-gatekeeper.jpg
+  alt: 'Pip, a small hero in a feathered hat, runs up a dirt path toward a stone golem guarding a castle drawbridge.'
 gallery:
   title: 'Screens'
   intro: 'Captured from the game itself.'
@@ -66,9 +66,9 @@ gallery:
         shape: wide,
       }
     - {
-        image: ../../assets/projects/greenhorn-quest/03-gatekeeper.jpg,
-        alt: 'The Gatekeeper golem guarding the castle drawbridge.',
-        caption: 'The Gatekeeper guards the drawbridge.',
+        image: ../../assets/projects/greenhorn-quest/01-grove.jpg,
+        alt: "Sage's Grove: four element shrines in a bright, cartoony clearing.",
+        caption: "Sage's Grove, with the four element shrines.",
         shape: wide,
       }
     - {
@@ -84,7 +84,7 @@ stats:
   - { value: '114', label: 'merged pull requests' }
 demo: none
 accent: '#2d6a4f'
-order: 1
+order: 3
 featured: true
 status: ready
 ---

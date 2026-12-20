@@ -79,7 +79,7 @@ stats:
   - { value: '~20', label: 'faan patterns in Mahjong scoring' }
 demo: mahjong
 accent: '#14532d'
-order: 2
+order: 4
 featured: false
 status: ready
 ---

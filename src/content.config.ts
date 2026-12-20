@@ -79,7 +79,8 @@ const projects = defineCollection({
       // With neither, the card shows a designed title mark, never a placeholder.
       cover: z
         .object({
-          frame: z.enum(['phone', 'browser', 'game']),
+          // game = pixel art (lossless, pixelated); console = the same bezel for 3D or photographic art
+          frame: z.enum(['phone', 'browser', 'game', 'console']),
           backdrop: z.string(), // a colour from the app's own palette
           image: image().optional(),
           slot: z.string().optional(),
