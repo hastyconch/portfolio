@@ -1,0 +1,21 @@
+---
+// Client work and the résumé: the engagements (with their playable demos) and the résumé,
+// moved off the home page so my own projects lead. Linked from the foot of the home page and
+// from the header.
+import Shell from '../system/Shell.astro';
+import Work from '../system/Work.astro';
+import Resume from '../system/Resume.astro';
+import { getSiteContent } from '../lib/content';
+
+const { work, resume } = await getSiteContent();
+---
+
+<Shell
+  preloadDisplay={false}
+  title="Client work & résumé"
+  description="Client product work, with playable demos on invented brands, and my résumé."
+>
+  <h1 class="visually-hidden">Client work and résumé</h1>
+  <Work work={work} />
+  <Resume resume={resume} />
+</Shell>

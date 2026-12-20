@@ -7,7 +7,6 @@ spotify: 'https://open.spotify.com/track/5uCC5uFGwd8Q2nsKK2ovoV'
 art: ../../assets/music/blue-skies.webp
 artAlt: 'Cover art: a single sunflower on a pink-to-lilac gradient.'
 artColors: ['#1e4d6b', '#a8dadc']
-meaning: 'The story behind this song is on its way.'
 lyrics:
   - { 'section': 'Hook', 'line': 'I wanna see blue skies and sunflowers' }
   - { 'line': 'I don’t wanna act tough I want powers' }
@@ -45,5 +44,5 @@ lyrics:
   - { 'line': 'Strolling down the street don’t feel the same' }
   - { 'line': 'I wanna see blue skies and sunflowers' }
 order: 7
-status: placeholder
+status: ready
 ---

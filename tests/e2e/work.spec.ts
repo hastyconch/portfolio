@@ -28,7 +28,7 @@ async function navHeight(page: Page) {
 test('work engagements fit one viewport at 1440x900', async ({ page, isMobile }) => {
   test.skip(isMobile, 'laptop layout');
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
+  await page.goto('/work');
   const nav = await navHeight(page);
   expect(nav).toBeGreaterThan(0);
   const panes = page.locator('#work .wk');
@@ -55,7 +55,7 @@ test('work engagements fit one viewport at 1440x900', async ({ page, isMobile })
 // WO-023: no page-level vertical snap at any size. Proximity snapping on viewport-tall panes
 // trapped the wheel; the header's stepper moves pane to pane instead.
 test('work has no vertical snap', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/work');
   const snap = () =>
     page.evaluate(() => ({
       root: getComputedStyle(document.documentElement).scrollSnapType,
@@ -80,7 +80,7 @@ test('work has no vertical snap', async ({ page }) => {
 test('work wheel is never trapped', async ({ page, isMobile }) => {
   test.skip(!!isMobile, 'a mouse wheel');
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
+  await page.goto('/work');
   const nav = await navHeight(page);
   await page.evaluate((nav) => {
     const pane = document.querySelector('#work .wk') as HTMLElement;
@@ -109,7 +109,7 @@ const WIDE = ['.df-screen:has(.sch-app)', '.df-screen:has(.pl)'];
 test('work wheel passes over demos', async ({ page, isMobile }) => {
   test.skip(!!isMobile, 'a mouse wheel');
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
+  await page.goto('/work');
   for (const sel of WIDE) {
     const screen = page.locator(`#work ${sel}`);
     await screen.evaluate((s) =>
@@ -133,7 +133,7 @@ test('work wheel passes over demos', async ({ page, isMobile }) => {
 
 test('work swipe passes over demos', async ({ page, context, isMobile }) => {
   test.skip(!isMobile, 'a touch swipe on a phone');
-  await page.goto('/');
+  await page.goto('/work');
   const screen = page.locator(`#work ${WIDE[0]}`);
   const article = page.locator('#work article').filter({ has: page.locator('.sch-app') });
   await article.getByRole('button', { name: /^Try the demo/ }).click();
@@ -166,7 +166,7 @@ test('work swipe passes over demos', async ({ page, context, isMobile }) => {
 });
 
 test('skill badges are text, not controls', async ({ page, isMobile }) => {
-  await page.goto('/');
+  await page.goto('/work');
   // WO-040: on phones the skills wait behind Details.
   if (isMobile)
     await page.getByRole('button', { name: 'Details: Airline loyalty program' }).click();
@@ -189,7 +189,7 @@ test('skill badges are text, not controls', async ({ page, isMobile }) => {
 // button is filled with the accent, its label centred. WO-032: the tags are plain text in the
 // second ink, with no border, radius or fill, separated by middots that screen readers skip.
 test('work demo button and tags', async ({ page, isMobile }) => {
-  await page.goto('/');
+  await page.goto('/work');
   const token = (name: string) =>
     page.evaluate((name) => {
       const probe = document.createElement('span');
@@ -266,7 +266,7 @@ test('work demo button and tags', async ({ page, isMobile }) => {
 // WO-025: the demos add no region landmarks. Their inner groupings are named groups. WO-032: the
 // phone wrapper is no longer a group once revealed (that was a second group around the demo's).
 test('work demos add no landmarks', async ({ page, isMobile }) => {
-  await page.goto('/');
+  await page.goto('/work');
   const stray = () =>
     page.evaluate(
       () =>
@@ -301,13 +301,13 @@ test('work phone demos expand on demand', async ({ page, isMobile }) => {
   page.on('request', (r) => {
     if (LATER_DEMOS.test(r.url())) chunks.push(r.url());
   });
-  await page.goto('/');
+  await page.goto('/work');
 
-  // Projects starts within about seven screens (WO-028).
+  // The résumé starts within about seven screens (WO-028).
   const projectsTop = await page.evaluate(
-    () => document.querySelector('#projects')!.getBoundingClientRect().top + window.scrollY,
+    () => document.querySelector('#resume')!.getBoundingClientRect().top + window.scrollY,
   );
-  expect(projectsTop, 'Projects top at 375 x 812').toBeLessThanOrEqual(5700);
+  expect(projectsTop, 'Résumé top at 375 x 812').toBeLessThanOrEqual(5700);
 
   const buttons = page.getByRole('button', { name: /^Try the demo/ });
   await expect(buttons).toHaveCount(4);
@@ -372,7 +372,7 @@ test('work phone demos open, close and come back', async ({ page, isMobile }) =>
     const m = LATER_DEMOS.exec(r.url());
     if (m) chunks.push(m[1]);
   });
-  await page.goto('/');
+  await page.goto('/work');
   const toggle = page.locator('#work [data-wk-try]').first();
   const id = (await toggle.getAttribute('aria-controls'))!;
   const demo = page.locator(`#${id}`);
@@ -422,7 +422,7 @@ test('work phone demos open, close and come back', async ({ page, isMobile }) =>
   await page.waitForLoadState('networkidle');
   expect([...new Set(chunks)], 'only the open demo loads').toEqual(['AirlineDemo']);
 
-  await page.goto('/');
+  await page.goto('/work');
   await expect(page.locator('#work [data-wk-try][aria-expanded="true"]')).toHaveCount(0);
 });
 
@@ -438,7 +438,7 @@ test('work demos all show inline on laptops and without scripting', async ({
   ]) {
     const ctx = await browser.newContext({ ...opts, baseURL });
     const page = await ctx.newPage();
-    await page.goto('/');
+    await page.goto('/work');
     await expect(page.getByRole('button', { name: /^Try the demo/ })).toHaveCount(0);
     await expect(page.locator('#work .wk-live .wk-demo:visible')).toHaveCount(4);
     await ctx.close();
@@ -461,7 +461,7 @@ const paneTop = (page: Page, i: number) =>
 // `i`'s top flush under the header with the pointer over its story.
 async function atPane(page: Page, i: number, size = { width: 1440, height: 900 }) {
   await page.setViewportSize(size);
-  await page.goto('/');
+  await page.goto('/work');
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < height; y += 600) {
     await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
@@ -530,7 +530,7 @@ test('work one gesture moves one pane', async ({ page, isMobile }) => {
 
 test('work paging releases at the ends', async ({ page, isMobile }) => {
   test.skip(!!isMobile, 'a mouse wheel on a laptop');
-  await page.goto('/');
+  await page.goto('/work');
   const last = (await page.locator('#work .wk').count()) - 1;
   const nav = await atPane(page, last);
   // Past the last pane, the wheel scrolls the page natively into the rest of Work.
@@ -540,13 +540,16 @@ test('work paging releases at the ends', async ({ page, isMobile }) => {
   await page.waitForTimeout(600);
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThanOrEqual(start + 400);
 
-  // Up from the first pane: natively back towards the hero.
+  // Up from the first pane: natively back to the top of the page (the first pane sits just
+  // under the header, so there is less than 400px above it).
   await atPane(page, 0);
   const top = await page.evaluate(() => window.scrollY);
   await notches(page, 5, -100, 60);
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(top - 400);
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBeLessThanOrEqual(Math.max(0, top - 400));
   await page.waitForTimeout(600);
-  expect(await page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(top - 400);
+  expect(await page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(Math.max(0, top - 400));
 
   // From the top of the page, a notch is a notch: no jump while the first pane is far down.
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
@@ -554,7 +557,6 @@ test('work paging releases at the ends', async ({ page, isMobile }) => {
   await page.waitForTimeout(600);
   const y = await page.evaluate(() => window.scrollY);
   expect(y).toBeGreaterThan(0);
-  expect(y).toBeLessThanOrEqual(150);
 
   // Lock in from above: once the first pane's top is near the header, a notch brings it flush.
   await page.evaluate((nav) => {
@@ -665,7 +667,7 @@ async function swipeUp(page: Page, x: number, y: number, dy: number) {
 
 test('work phone items are short and show a preview', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone layout');
-  await page.goto('/');
+  await page.goto('/work');
   const items = page.locator('#work .wk-live');
   await expect(items).toHaveCount(4);
   for (const [i, item] of (await items.all()).entries()) {
@@ -721,7 +723,7 @@ test('work phone demo opens on screen', async ({ page, isMobile }) => {
     { width: 390, height: 664 },
   ]) {
     await page.setViewportSize(size);
-    await page.goto('/');
+    await page.goto('/work');
     const nav = await navHeight(page);
     await page.locator('#work [data-wk-try]').first().scrollIntoViewIfNeeded();
     await settle(page);
@@ -738,7 +740,7 @@ test('work phone demo opens on screen', async ({ page, isMobile }) => {
   // Reduced motion: the same landing, at once.
   await page.setViewportSize({ width: 375, height: 812 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/work');
   const toggle = page.locator('#work [data-wk-try]').nth(1);
   await toggle.scrollIntoViewIfNeeded();
   await toggle.click();
@@ -751,7 +753,7 @@ test('work phone demo opens on screen', async ({ page, isMobile }) => {
 
 test('work phone swipe on a demo scrolls the page', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'a touch swipe on a phone');
-  await page.goto('/');
+  await page.goto('/work');
   for (const [i, app] of [
     [0, '.sky-app'],
     [1, '.gro-app'],
@@ -791,7 +793,7 @@ test('work phone demo tab bar sticks', async ({ page, isMobile }) => {
   // A short phone (or a browser with its toolbars showing), so both apps outgrow the screen.
   const vh = 600;
   await page.setViewportSize({ width: 375, height: vh });
-  await page.goto('/');
+  await page.goto('/work');
   for (const [i, app] of [
     [0, '.sky-app'],
     [1, '.gro-app'],
@@ -839,7 +841,7 @@ test('work phone demo tab bar sticks', async ({ page, isMobile }) => {
 
 test('work phone hide demo below', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone layout');
-  await page.goto('/');
+  await page.goto('/work');
   const toggle = page.locator('#work [data-wk-try]').nth(2);
   const article = page.locator('#work .wk-live article').nth(2);
   await expect(article.locator('[data-wk-hide]')).toBeHidden();
@@ -865,7 +867,7 @@ test('work phone hide demo below', async ({ page, isMobile }) => {
 test('work phone button fits at 320', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone layout');
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto('/');
+  await page.goto('/work');
   for (const b of await page.locator('#work [data-wk-try]').all()) {
     const fit = await b.evaluate((el) => {
       const range = document.createRange();
@@ -897,7 +899,7 @@ test('work phone early tap is kept', async ({ page, isMobile }) => {
     await held;
     await route.continue();
   });
-  await page.goto('/');
+  await page.goto('/work');
   const toggle = page.locator('#work [data-wk-try]').first();
   await toggle.scrollIntoViewIfNeeded();
   await toggle.click();

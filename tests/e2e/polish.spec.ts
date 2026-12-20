@@ -12,7 +12,6 @@ const left = (page: Page, sel: string) =>
 // WO-033: three identical headers in a row read as a template. Work keeps its two columns;
 // Projects and Music stack the lead under the title. Every title stays the same size.
 test('section headers vary', async ({ page, isMobile }) => {
-  await page.goto('/');
   const head = (title: string, lead: string) =>
     page.evaluate(
       ([t, l]) => {
@@ -27,7 +26,9 @@ test('section headers vary', async ({ page, isMobile }) => {
       },
       [title, lead] as const,
     );
+  await page.goto('/work');
   const work = await head('#work-h', '#work .sh-lead');
+  await page.goto('/');
   const projects = await head('#projects-h', '#projects .sh-lead');
   const music = await head('#music-h', '#music .mu-story-lead');
 
@@ -71,9 +72,9 @@ test('alignments', async ({ page, isMobile }) => {
       expect(Math.abs(x - title), 'label is flush with the title').toBeLessThanOrEqual(1);
   }
 
-  // The first project (Potluck Picker since WO-039) has only a "Next project" link: its rule
+  // The first project (Greenhorn Quest) has only a "Next project" link: its rule
   // spans the content column, from the column's start to its end.
-  await page.goto('/projects/potluck-picker/');
+  await page.goto('/projects/greenhorn-quest/');
   const main = (await page.locator('.cs-main').boundingBox())!;
   const pager = page.locator('.cs-pager .cs-pg');
   await expect(pager).toHaveCount(1);
@@ -89,7 +90,7 @@ test('alignments', async ({ page, isMobile }) => {
 test('case-study gallery is named', async ({ page, context, isMobile }) => {
   test.skip(!isMobile, 'checked at 375, where the gallery starts far below the fold');
   const cdp = await context.newCDPSession(page);
-  for (const slug of ['travel-planner', 'portfolio', 'billable']) {
+  for (const slug of ['greenhorn-quest', 'felt-and-tiles', 'billable']) {
     await page.goto(`/projects/${slug}/`);
     const title = (await page.locator('#gallery-h').textContent())!.trim();
     const below = await page
@@ -141,41 +142,25 @@ const hydrate = async (page: Page) => {
   }
   await page.waitForLoadState('networkidle');
 };
-/** Clicks the header link to a section; returns its title's top once the scroll has settled. */
-const landing = async (page: Page, isMobile: boolean, id: string) => {
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-  if (isMobile) {
-    await page.locator('.np-menu summary').click();
-    await page.locator(`.np-menu-list a[href="#${id}"]`).click();
-  } else {
-    await page.locator(`.np-links a[href="#${id}"]`).click();
-  }
-  const top = () =>
-    page.evaluate(
+test('résumé lands like the other sections', async ({ page, isMobile }) => {
+  // A cold load at the fragment, so the jump is the browser's own; read once it has settled.
+  const landed = async (id: string) => {
+    await page.goto('about:blank');
+    await page.goto(`/work#${id}`);
+    await hydrate(page);
+    await page.evaluate(
+      (id) => document.getElementById(id)!.scrollIntoView({ behavior: 'instant' }),
+      id,
+    );
+    await page.waitForTimeout(400);
+    return page.evaluate(
       (id) => Math.round(document.getElementById(`${id}-h`)!.getBoundingClientRect().top),
       id,
     );
-  let last = Number.NaN;
-  await expect
-    .poll(
-      async () => {
-        const now = await top();
-        const settled = now === last;
-        last = now;
-        return settled;
-      },
-      { intervals: [300], timeout: 8000 },
-    )
-    .toBe(true);
-  return last;
-};
-
-test('résumé lands like the other sections', async ({ page, isMobile }) => {
-  await page.goto('/');
-  await hydrate(page);
-  const resume = await landing(page, isMobile, 'resume');
+  };
+  const resume = await landed('resume');
   if (isMobile) {
-    const work = await landing(page, isMobile, 'work');
+    const work = await landed('work');
     expect(Math.abs(resume - work), `résumé ${resume}, work ${work}`).toBeLessThanOrEqual(2);
   } else {
     expect(Math.abs(resume - 108), `résumé title top ${resume}`).toBeLessThanOrEqual(2);
@@ -183,7 +168,7 @@ test('résumé lands like the other sections', async ({ page, isMobile }) => {
 });
 
 test('résumé has colour with contrast', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/work');
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     // Let the colour transitions (150ms) finish, so the resting state is measured.
@@ -262,7 +247,7 @@ test('résumé has colour with contrast', async ({ page }) => {
 
 test('résumé columns balance', async ({ page, isMobile }) => {
   test.skip(isMobile, 'two columns from 1000px');
-  await page.goto('/');
+  await page.goto('/work');
   const [main, side] = await page.evaluate(() =>
     ['.cv-main', '.cv-side'].map((s) => {
       const col = document.querySelector(`#resume ${s}`)!;
@@ -296,7 +281,7 @@ const bullets = (page: Page) =>
 
 test('résumé is short on phones', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phones only');
-  await page.goto('/');
+  await page.goto('/work');
   const height = await page
     .locator('#resume')
     .evaluate((el) => Math.round(el.getBoundingClientRect().height));
@@ -320,7 +305,7 @@ test('résumé bullets are readable on phones', async ({ page, isMobile }) => {
     [320, 220],
   ] as const) {
     await page.setViewportSize({ width, height: 812 });
-    await page.goto('/');
+    await page.goto('/work');
     // Open every fold, so every bullet is measured.
     for (const more of await page.locator('#resume .cv-more > summary').all()) await more.click();
     const all = await bullets(page);
@@ -333,7 +318,7 @@ test('résumé bullets are readable on phones', async ({ page, isMobile }) => {
 });
 
 test('résumé more bullets', async ({ page, isMobile }) => {
-  await page.goto('/');
+  await page.goto('/work');
   const total = (await bullets(page)).length;
   const fold = page.locator('#resume .cv-more').first();
   const hidden = await fold.locator('li').count();

@@ -14,7 +14,6 @@
 // group labels in the accent.
 import { getSiteContent, type Resume } from '../lib/content';
 import SideHead from './SideHead.astro';
-import Placeholder from './Placeholder.astro';
 
 interface Props {
   resume: Resume;
@@ -38,18 +37,12 @@ const FIRST = 3;
         {profile.name}
       </p>
       <p>{[profile.roleLine, profile.location, ...contacts].join(' · ')}</p>
-      {resume.status === 'placeholder' && <p class="cv-print-draft">Draft: some details to come</p>}
     </div>
     <div class="cv-top">
       <SideHead title="Résumé" id="resume-h" />
 
       <div class="cv-panel">
         <div class="cv-intro">
-          {resume.status === 'placeholder' && (
-            <p class="cv-status">
-              <Placeholder label="Some details to come" />
-            </p>
-          )}
           <p class="cv-summary">{resume.summary}</p>
           <div class="cv-actions">
             <a class="cv-btn" href="/resume.pdf" download={file}>
@@ -89,9 +82,7 @@ const FIRST = 3;
         <ol class="cv-list">
           {resume.experience.map((e) => (
             <li class:list={['cv-item', e.end === 'Present' && 'cv-now']}>
-              <p class:list={['cv-when ln-num', e.start === 'Placeholder' && 'cv-tbd']}>
-                {span(e.start, e.end)}
-              </p>
+              {e.start && e.end && <p class="cv-when ln-num">{span(e.start, e.end)}</p>}
               <h4 class="cv-org">{e.org}</h4>
               <p class="cv-title">{e.title}</p>
               <ul class="cv-bullets">
@@ -133,15 +124,19 @@ const FIRST = 3;
             </div>
           ))}
         </dl>
-        <h3 class="cv-h label">Education</h3>
-        <dl class="cv-card cv-edu">
-          {resume.education.map((e) => (
-            <div class="cv-group">
-              <dt>{e.school}</dt>
-              <dd>{e.detail}</dd>
-            </div>
-          ))}
-        </dl>
+        {resume.education.length > 0 && (
+          <>
+            <h3 class="cv-h label">Education</h3>
+            <dl class="cv-card cv-edu">
+              {resume.education.map((e) => (
+                <div class="cv-group">
+                  <dt>{e.school}</dt>
+                  <dd>{e.detail}</dd>
+                </div>
+              ))}
+            </dl>
+          </>
+        )}
       </div>
     </div>
   </div>
@@ -375,13 +370,6 @@ const FIRST = 3;
     line-height: var(--leading-snug);
     color: var(--ln-accent);
   }
-  /* A date still to come stays visible (a placeholder marker) but quiet: the accent is for real
-     time only. */
-  body.ln .cv-tbd {
-    font-family: var(--ln-body);
-    font-weight: 500;
-    color: var(--ln-ink-3);
-  }
   body.ln .cv-org {
     margin-top: var(--space-2);
     font-size: var(--text-xl);
@@ -578,15 +566,6 @@ const FIRST = 3;
       padding: 0;
       background: none;
     }
-    /* The placeholder marker shares the title's line. */
-    .cv-status {
-      position: absolute;
-      top: var(--rhythm-top);
-      right: var(--ln-gutter);
-      display: flex;
-      align-items: center;
-      height: calc(var(--text-2xl) * var(--leading-tight));
-    }
     .cv-summary {
       font-size: var(--text-md);
     }
@@ -736,7 +715,6 @@ const FIRST = 3;
      and cards print flat (no backgrounds), the facts are in the print head, and the rail prints
      as a grey line. */
   @media print {
-    .cv-status,
     .cv-actions,
     .cv-facts {
       display: none;
@@ -816,11 +794,6 @@ const FIRST = 3;
       margin-bottom: var(--space-5);
       font-size: var(--text-sm);
       color: var(--ln-ink-2);
-    }
-    /* The placeholder marker for paper: the on-screen one sits in the panel, which print hides. */
-    .cv-print-draft {
-      font-weight: 600;
-      color: var(--ln-ink);
     }
     .cv-print-name {
       font-family: var(--ln-display);

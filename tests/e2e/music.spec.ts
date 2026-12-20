@@ -278,13 +278,14 @@ const box = (page: Page, selector: string) =>
 // so a scroll that settles in between can't skew them), as if the section sat right under the
 // header: the anchor offset (liner.css, WO-023) doesn't change the result.
 const jumpToMusic = async (page: Page) => {
-  await page.locator('#music').evaluate((el) => el.scrollIntoView());
+  // Phase 15: the album leads the section, so the song tracklist is measured from "Earlier songs".
+  await page.locator('#music-songs').evaluate((el) => el.scrollIntoView());
 };
 const measureMusic = (page: Page, selectors: string[]) =>
   page.evaluate((sels) => {
     const header =
       parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ln-header')) || 0;
-    const top = document.getElementById('music')?.getBoundingClientRect().top ?? 0;
+    const top = document.getElementById('music-songs')?.getBoundingClientRect().top ?? 0;
     return sels.map((s) => {
       const r = document.querySelector(s)?.getBoundingClientRect();
       if (!r) throw new Error(`no ${s}`);
@@ -304,7 +305,7 @@ test('music tracklist beside the panel', async ({ page }, info) => {
   await jumpToMusic(page);
   const vh = page.viewportSize()?.height ?? 900;
   const [title, list, panel, sleeve] = await measureMusic(page, [
-    '#music-h',
+    '#music .mu-earlier',
     '#music [role="tablist"]',
     '#music [role="tabpanel"]:not([hidden])',
     '#music [role="tabpanel"]:not([hidden]) .sa',
@@ -326,7 +327,9 @@ test('music tracklist beside the panel', async ({ page }, info) => {
   const above = () =>
     page.evaluate(() => {
       const top = (s: string) => document.querySelector(s)?.getBoundingClientRect().top ?? 0;
-      return [top('#music-h'), top('#music [role="tablist"]')].map((t) => t - top('#music'));
+      return [top('#music .mu-earlier'), top('#music [role="tablist"]')].map(
+        (t) => t - top('#music-songs'),
+      );
     });
   const before = await above();
   await page.locator('#music [role="tab"]').last().click();
@@ -341,7 +344,7 @@ test('music heading matches sections', async ({ page }) => {
       return { size: s.fontSize, family: s.fontFamily, weight: s.fontWeight };
     });
   const music = await style('#music-h');
-  expect(music).toEqual(await style('#work-h'));
+  expect(music).toEqual(await style('#projects-h'));
   await expect(page.locator('#music-h')).toHaveText('Music');
   await expect(page.locator('#music-h')).not.toHaveClass(/\blabel\b/);
   // WO-026: the story's first line is lighter than the title, so "Music" leads.
@@ -448,7 +451,7 @@ test('music pager aligns', async ({ page }, info) => {
     }),
   );
   const [prev, next] = edges;
-  expect(prev.label).toBe('Previous track');
+  expect(prev.label).toBe('Previous song');
   expect(parseFloat(prev.border)).toBeGreaterThan(0);
   expect(Math.abs(prev.textLeft - prev.ruleLeft)).toBeLessThanOrEqual(1);
   // The next link is right-aligned: flush with the right end of its rule.
@@ -535,8 +538,8 @@ test('music phone shows one cover', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile', 'Phone layout (375 × 812).');
   // The jump, with no smooth scroll to wait for.
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#music');
-  await expect(page.locator('#music-h')).toBeInViewport();
+  await page.goto('/#music-songs');
+  await expect(page.locator('#music .mu-earlier')).toBeInViewport();
   const id = await selectedTabs(page).getAttribute('data-song');
   // Every rendering of the selected song's art on screen: its strip cover and its sleeve.
   const widths = await page.evaluate((song) => {
@@ -654,12 +657,13 @@ test('music players', async ({ page }) => {
     }
   }
   // The song page still shows every service.
+  // Phase 15: only services with a real link render (no "link coming" tile).
   await page.goto(`/music/${songIds[0]}/`);
-  await expect(page.locator('.pl-player')).toHaveCount(2);
+  expect(await page.locator('.pl-player').count()).toBeGreaterThanOrEqual(1);
   // WO-030: a service with no link yet says only that (no player that "loads on click").
   for (const id of songIds) {
     await page.goto(`/music/${id}/`);
-    await expect(page.locator('.pl-player')).toHaveCount(2);
+    expect(await page.locator('.pl-player').count()).toBeGreaterThanOrEqual(1);
     for (const soon of await page.locator('.pl-play.is-soon').all()) {
       await expect(soon).toContainText('Link coming');
       await expect(soon).not.toContainText(/loads on click/i);

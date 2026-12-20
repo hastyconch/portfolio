@@ -9,6 +9,6 @@ export default defineConfig({
   integrations: [react()],
   // The dev toolbar floats over the bottom of the page and blocks the demos' tab bars.
   devToolbar: { enabled: false },
-  build: { inlineStylesheets: 'auto' },
+  build: { inlineStylesheets: 'always' },
   vite: { build: { sourcemap: false } },
 });

@@ -1,20 +1,49 @@
 ---
-// The one-page home, built from the Phase 1 picks (factory/picks.yaml).
+// The one-page home: the hero, my own projects, then music. Client work and the résumé live on
+// /work, linked quietly from the foot of this page.
 import Shell from '../system/Shell.astro';
 import Hero from '../system/Hero.astro';
-import Work from '../system/Work.astro';
 import Projects from '../system/Projects.astro';
 import Music from '../system/Music.astro';
-import Resume from '../system/Resume.astro';
 import { getSiteContent } from '../lib/content';
 
-const { profile, music, resume, work, projects, songs, features } = await getSiteContent();
+const { profile, music, projects, songs, features } = await getSiteContent();
 ---
 
 <Shell home description={profile.headline}>
   <Hero profile={profile} />
-  <Work work={work} />
   <Projects projects={projects} />
   <Music songs={songs} features={features} music={music} />
-  <Resume resume={resume} />
+  <p class="home-more ln-wrap">
+    <a href="/work">
+      Client work &amp; résumé <span aria-hidden="true">→</span>
+    </a>
+  </p>
 </Shell>
+
+<style>
+  .home-more {
+    margin-block: 0;
+    padding-block: var(--space-6) var(--space-7);
+    font-size: var(--text-sm);
+  }
+  .home-more a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    color: var(--ln-ink-2);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 0.25em;
+  }
+  @media (hover: hover) {
+    .home-more a:hover {
+      color: var(--ln-ink);
+    }
+  }
+  .home-more a:focus-visible,
+  .home-more a:active {
+    color: var(--ln-ink);
+  }
+</style>

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Résumé PDF (WO-024). Builds public/resume.pdf from the built home page's print view: the
+// Résumé PDF (WO-024). Builds public/resume.pdf from the built /work page's print view: the
 // same path as "Print résumé" (the ln-print-cv class on <html>, print media), rendered with
 // Playwright's page.pdf(). It is committed because the Pages build has no browser, so a hash of
 // the content it is made from sits beside it.
@@ -91,7 +91,7 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
   await page.emulateMedia({ media: 'print', colorScheme: 'light', reducedMotion: 'reduce' });
-  await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'networkidle' });
+  await page.goto(`http://127.0.0.1:${port}/work`, { waitUntil: 'networkidle' });
   // Runs in the page.
   /* global document */
   // The PDF's title is the document's (no em dash, art. 11).

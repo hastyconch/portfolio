@@ -5,17 +5,32 @@
 import Shell from '../../system/Shell.astro';
 import SongArt from '../../system/SongArt.astro';
 import Lyrics from '../../system/Lyrics.astro';
-import Placeholder from '../../system/Placeholder.astro';
 import Players from '../../system/Players.astro';
-import { voice } from '../../lib/music';
+import { voice, hasPage } from '../../lib/music';
 import { getSiteContent, type Music, type Song } from '../../lib/content';
 
 export async function getStaticPaths() {
   const { songs, music } = await getSiteContent();
-  return songs.map((song, index) => ({
-    params: { id: song.id },
-    props: { song, index, music, prev: songs[index - 1], next: songs[index + 1] },
-  }));
+  // A song with no lyrics and no story gets no page: the home links straight to its player.
+  return songs.flatMap((song, index) =>
+    hasPage(song.data)
+      ? [
+          {
+            params: { id: song.id },
+            props: {
+              song,
+              index,
+              music,
+              prev: songs
+                .slice(0, index)
+                .reverse()
+                .find((x) => hasPage(x.data)),
+              next: songs.slice(index + 1).find((x) => hasPage(x.data)),
+            },
+          },
+        ]
+      : [],
+  );
 }
 
 interface Props {
@@ -30,12 +45,12 @@ const d = song.data;
 const say = voice(music);
 const colors = (s: Song) => `--c1: ${s.data.artColors[0]}; --c2: ${s.data.artColors[1]}`;
 // Credits and release on one line, as in the home panel.
-const release = [say(d.credits), d.release].filter(Boolean).join(' · ');
+const release = d.release;
 // Back to the Music section with this song selected (the home tabs read #song-<id>).
 const allSongs = `/#song-${song.id}`;
 ---
 
-<Shell title={`${d.title} · lyrics and liner notes`} description={say(d.meaning)}>
+<Shell title={`${d.title} · lyrics`} description={say(d.meaning) || `Lyrics for ${d.title}.`}>
   <article class="sg ln-dark" style={colors(song)}>
     <div class="ln-wrap sg-layout">
       <header class="sg-intro">
@@ -45,13 +60,10 @@ const allSongs = `/#song-${song.id}`;
           </a>
         </p>
         <p class="sg-k">
-          <span class="label">
-            Track {index + 1} · {d.year}
-          </span>
-          {d.status === 'placeholder' && <Placeholder />}
+          <span class="label">{d.year}</span>
         </p>
         <h1 class="sg-title">{d.title}</h1>
-        <p class="sg-release">{release}</p>
+        {release && <p class="sg-release">{release}</p>}
       </header>
 
       <!-- Cover and players: beside the lyrics (and sticky) on wide screens. -->
@@ -62,22 +74,26 @@ const allSongs = `/#song-${song.id}`;
         </div>
       </div>
 
-      <section id="about" class="sg-sec sg-about" aria-labelledby="about-h">
-        <h2 id="about-h" class="sg-h label">
-          About this song
-        </h2>
-        <p>{say(d.meaning)}</p>
-      </section>
+      {d.meaning.trim() && (
+        <section id="about" class="sg-sec sg-about" aria-labelledby="about-h">
+          <h2 id="about-h" class="sg-h label">
+            About this song
+          </h2>
+          <p>{say(d.meaning)}</p>
+        </section>
+      )}
 
-      <section id="lyrics" class="sg-sec" aria-labelledby="lyrics-h">
-        <Lyrics song={song} level={2} headingId="lyrics-h" say={say} />
-      </section>
+      {d.lyrics.length > 0 && (
+        <section id="lyrics" class="sg-sec" aria-labelledby="lyrics-h">
+          <Lyrics song={song} level={2} headingId="lyrics-h" say={say} />
+        </section>
+      )}
     </div>
 
     <nav class="ln-wrap sg-pager" aria-label="More songs">
       {prev ? (
         <a class="sg-pg" href={`/music/${prev.id}/`} style={colors(prev)} rel="prev">
-          <span class="sg-pg-k">Previous track</span>
+          <span class="sg-pg-k">Previous song</span>
           <span class="sg-pg-t">{prev.data.title}</span>
         </a>
       ) : (
@@ -88,7 +104,7 @@ const allSongs = `/#song-${song.id}`;
       )}
       {next ? (
         <a class="sg-pg sg-pg-next" href={`/music/${next.id}/`} style={colors(next)} rel="next">
-          <span class="sg-pg-k">Next track</span>
+          <span class="sg-pg-k">Next song</span>
           <span class="sg-pg-t">{next.data.title}</span>
         </a>
       ) : (

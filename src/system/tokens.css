@@ -6,9 +6,9 @@
 
 :root {
   /* Type: nine steps. Line-height follows size (see the leading tokens). */
-  --text-2xs: 0.75rem; /* 12  labels */
-  --text-xs: 0.8125rem; /* 13  captions, fine print */
-  --text-sm: 0.875rem; /* 14  secondary UI text */
+  --text-2xs: 0.9375rem; /* 15  labels */
+  --text-xs: 0.9375rem; /* 15  captions, fine print */
+  --text-sm: 1rem; /* 16  secondary UI text */
   --text-md: 1.0625rem; /* 17  body */
   --text-lg: 1.25rem; /* 20  leads */
   --text-xl: 1.5rem; /* 24  item titles */
@@ -83,6 +83,15 @@
   /* Focus */
   --focus-width: 3px;
   --focus-offset: 3px;
+}
+
+/* Phones keep the denser small sizes: tight rows (crumb, résumé) have no room for 15px+. */
+@media (max-width: 600px) {
+  :root {
+    --text-2xs: 0.75rem;
+    --text-xs: 0.8125rem;
+    --text-sm: 0.875rem;
+  }
 }
 
 /* Reduced motion: no movement or scaling; short fades only. */

@@ -2,13 +2,12 @@
 // ProjectCard: the project's real screen in a device frame (phone, browser or game) on a
 // backdrop from the app's own palette, then the copy. The title comes first so titles line up
 // across the rail whatever tags a card carries. The whole card links to the case study.
-// Owner-supplied apps without screenshots yet show a designed "Screenshots coming" frame.
+// A project without a screenshot shows a designed title mark on its backdrop instead.
 // WO-019: the art carries `data-art`, so a navigation to the case study can name it for the
 // card-to-hero morph (a cross-document view transition; see Shell.astro).
 import type { ImageMetadata } from 'astro';
 import { Image, getImage } from 'astro:assets';
 import type { Project } from '../lib/content';
-import Placeholder from './Placeholder.astro';
 
 interface Props {
   project: Project;
@@ -85,11 +84,8 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
           decoding="async"
         />
       ) : (
-        <div class="pa-soon">
-          <span class="pa-sk" />
-          <span class="pa-sk" />
-          <span class="pa-sk" />
-          <span class="pa-soon-t">Screenshots coming</span>
+        <div class="pa-mark">
+          <span>{d.title}</span>
         </div>
       )}
     </div>
@@ -103,12 +99,18 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
     <p class="pc-k">
       <span class="pc-cat">{d.category}</span>
       <span class="ln-num">{d.year}</span>
-      {/* Featured only over real art, never over the "Screenshots coming" frame (WO-029). */}
+      {/* Featured only over real art (WO-029). */}
       {d.featured && shot && <span class="pc-feat">Featured</span>}
       {cover?.mockup && <span class="pc-feat">Mock-up</span>}
-      {d.status === 'placeholder' && <Placeholder />}
     </p>
     <p class="pc-tag">{d.tagline}</p>
+    {d.live && (
+      <p class="pc-live">
+        <a href={d.live} rel="noopener">
+          Visit the live site <span aria-hidden="true">↗</span>
+        </a>
+      </p>
+    )}
     <p class="pc-meta">{d.platforms.join(' · ')}</p>
     <p class="pc-stack">
       <span class="visually-hidden">Stack: </span>
@@ -205,8 +207,7 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
     padding: var(--space-1);
     border-radius: var(--radius-3);
   }
-  .pa-phone .pa-dev :global(img),
-  .pa-phone .pa-soon {
+  .pa-phone .pa-dev :global(img) {
     border-radius: var(--radius-2);
   }
   .pa-dev picture {
@@ -264,37 +265,37 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
     image-rendering: pixelated;
   }
 
-  /* Screenshots coming: a quiet sketch of a screen, not a broken image. */
-  .pa-soon {
+  /* No screenshot: the title, set large on a wash of the project's own colour. */
+  .pa-mark {
     display: grid;
-    align-content: start;
-    gap: 4cqi;
+    place-items: center;
     height: 100%;
-    padding: 5cqi 4cqi;
-    background: color-mix(in srgb, var(--bd) 10%, var(--ln-bg-3));
+    padding: 6cqi;
+    container-type: inline-size;
+    text-align: center;
+    background: color-mix(in srgb, var(--bd) 22%, var(--ln-bg-3));
+    color: var(--ln-ink);
   }
-  .pa-sk {
-    height: 3cqi;
-    border-radius: var(--radius-full);
-    background: color-mix(in srgb, var(--bd) 28%, var(--ln-bg-3));
+  .pa-mark span {
+    font-family: var(--font-display, inherit);
+    font-size: clamp(0.9rem, 11cqi, 2.2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    text-wrap: balance;
   }
-  .pa-sk:first-child {
-    width: 60%;
-    height: 5cqi;
-    background: color-mix(in srgb, var(--bd) 60%, var(--ln-bg-3));
+  .pc-live {
+    margin: 0;
+    position: relative;
+    z-index: 1;
+    font-size: var(--text-sm);
   }
-  .pa-soon-t {
-    display: none;
-  }
-  @container (min-width: 200px) {
-    .pa-soon-t {
-      display: block;
-      margin-top: 4cqi;
-      font-size: var(--text-2xs);
-      font-weight: 700;
-      line-height: var(--leading-snug);
-      color: var(--ln-ink-2);
-    }
+  .pc-live a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    color: var(--ln-accent);
   }
 
   /* Body */

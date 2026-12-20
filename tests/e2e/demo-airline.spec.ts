@@ -105,7 +105,7 @@ test('airline demo: tabs, booking sheet and focus by keyboard', async ({ page, i
 
 /** Home, with the airline demo open (phones press "Try the demo" first) and hydrated. */
 async function airlineOnHome(page: Page) {
-  await page.goto('/');
+  await page.goto('/work');
   const article = page.locator('article').filter({ has: page.locator('.sky-app') });
   const tryIt = article.locator('[data-wk-try]');
   if (await tryIt.isVisible()) await tryIt.click();
@@ -492,7 +492,7 @@ test('airline sheet opens below the header', async ({ page, isMobile }) => {
   // The audit's path: tap "Try the demo" (the page scrolls to the demo itself), then from the tab
   // bar at the bottom of the app, Shift+Tab back to the first Book button. The page then sits
   // with the app's top above the screen, where the sheet's resting place is under the header.
-  await page.goto('/');
+  await page.goto('/work');
   await page
     .locator('article')
     .filter({ has: page.locator('.sky-app') })

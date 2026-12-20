@@ -264,7 +264,7 @@ test('grocer checkout earns points and unlocks the reward', async ({ page }) => 
 
 /** Home, with the grocer demo open (phones press "Try the demo" first) and hydrated. */
 async function grocerOnHome(page: Page) {
-  await page.goto('/');
+  await page.goto('/work');
   const article = page.locator('article').filter({ has: page.locator('.gro-app') });
   const tryIt = article.locator('[data-wk-try]');
   if (await tryIt.isVisible()) await tryIt.click();

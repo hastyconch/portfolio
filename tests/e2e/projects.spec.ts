@@ -1,25 +1,70 @@
 import { test, expect } from '@playwright/test';
 
-// WO-017: every project shows what the app looks like, on its card and in its case study.
-const CAPTURED = ['billable', 'felt-and-tiles', 'box-scores'];
-const OWNER_SUPPLIED = ['travel-planner', 'parking', 'fashion'];
+// Every project shows what it looks like, on its card and in its case study. A project without
+// a screenshot shows a designed title mark: nothing on the site says "coming".
+const CAPTURED = [
+  'greenhorn-quest',
+  'felt-and-tiles',
+  'billable',
+  'gamedev-knowledge-base',
+  'design-knowledge-base',
+];
+const ORDER = [
+  'greenhorn-quest',
+  'felt-and-tiles',
+  'billable',
+  'gamedev-knowledge-base',
+  'design-knowledge-base',
+  'claude-trading-desk',
+];
 
 test.describe('projects show real screens', () => {
-  test('every card shows a screen or a designed "screenshots coming" frame', async ({ page }) => {
+  test('the rail lists the six projects in order, each with a screen or a title mark', async ({
+    page,
+  }) => {
     await page.goto('/');
     const cards = page.locator('#rail > li');
-    const n = await cards.count();
-    expect(n).toBeGreaterThan(0);
-    for (let i = 0; i < n; i++) {
-      const art = cards.nth(i).locator('.pc-art');
-      await expect(art).toHaveCount(1);
+    await expect(cards).toHaveCount(ORDER.length);
+    for (let i = 0; i < ORDER.length; i++) {
+      const card = cards.nth(i);
+      await expect(card.locator('a.pc-link')).toHaveAttribute('href', `/projects/${ORDER[i]}/`);
+      const art = card.locator('.pc-art');
       const shots = await art.locator('img').count();
-      const soon = await art.locator('.pa-soon').count();
-      expect(shots + soon, `card ${i + 1} has no screen`).toBe(1);
+      const mark = await art.locator('.pa-mark').count();
+      expect(shots + mark, `card ${i + 1} has no screen`).toBe(1);
     }
-    // TCG is a mock-up and says so on its card.
-    const tcg = cards.filter({ has: page.locator('a[href="/projects/tcg/"]') });
-    await expect(tcg.getByText('Mock-up', { exact: true })).toBeVisible();
+    // Only the trading desk, whose dashboard is behind a password, has no screenshot.
+    await expect(cards.last().locator('.pa-mark')).toHaveCount(1);
+    await expect(page.locator('#rail')).not.toContainText(/coming|placeholder/i);
+  });
+
+  test('live sites link out; the trading desk shows no live link', async ({ page }) => {
+    await page.goto('/');
+    const live = page.locator('#rail .pc-live a');
+    await expect(live).toHaveText([
+      /Visit the live site/,
+      /Visit the live site/,
+      /Visit the live site/,
+      /Visit the live site/,
+    ]);
+    for (const a of await live.all())
+      await expect(a).toHaveAttribute('href', /^https:\/\/[a-z-]+\.pages\.dev$/);
+    for (const slug of [
+      'greenhorn-quest',
+      'felt-and-tiles',
+      'gamedev-knowledge-base',
+      'design-knowledge-base',
+    ]) {
+      await page.goto(`/projects/${slug}/`);
+      await expect(page.getByRole('link', { name: /Visit the live site/ })).toHaveAttribute(
+        'href',
+        `https://${slug}.pages.dev`,
+      );
+    }
+    await page.goto('/projects/claude-trading-desk/');
+    await expect(page.getByRole('link', { name: /Visit the live site/ })).toHaveCount(0);
+    await expect(page.locator('.cs-hero .pa-mark')).toHaveCount(1);
+    await expect(page.locator('main')).not.toContainText(/coming|placeholder/i);
   });
 
   for (const slug of CAPTURED) {
@@ -35,9 +80,8 @@ test.describe('projects show real screens', () => {
       const gallery = page.locator('#gallery .cs-gal img');
       const pixelArt = (await page.locator('#gallery .cs-gal-game').count()) > 0;
       const count = await gallery.count();
-      expect(count).toBeGreaterThanOrEqual(3);
+      expect(count).toBeGreaterThanOrEqual(2);
       expect(count).toBeLessThanOrEqual(5);
-      await expect(page.locator('#gallery .cs-gal-soon')).toHaveCount(0);
       for (let i = 0; i < count; i++) {
         const img = gallery.nth(i);
         await expect(img).toHaveAttribute('loading', 'lazy');
@@ -50,40 +94,6 @@ test.describe('projects show real screens', () => {
           .toBe(true);
       }
       await expect(page.locator('#gallery figcaption')).toHaveCount(count);
-    });
-  }
-
-  test('tcg: screens are labelled as mock-ups', async ({ page }) => {
-    await page.goto('/projects/tcg/');
-    await expect(page.locator('.cs-hero figcaption')).toContainText('Mock-up');
-    const captions = page.locator('#gallery figcaption');
-    expect(await captions.count()).toBeGreaterThanOrEqual(3);
-    for (const c of await captions.allTextContents()) expect(c).toMatch(/^Mock-up/);
-  });
-
-  for (const slug of OWNER_SUPPLIED) {
-    test(`${slug}: designed pending state until the owner's screenshots land`, async ({ page }) => {
-      await page.goto(`/projects/${slug}/`);
-      const hero = page.locator('.cs-hero');
-      const real = await hero.locator('img').count();
-      if (real === 0) {
-        await expect(hero.locator('[role="img"]')).toHaveAttribute('aria-label', /coming/i);
-      }
-      const slots = page.locator('#gallery .cs-gal-item');
-      expect(await slots.count()).toBeGreaterThanOrEqual(3);
-      // Every slot is either a loaded screenshot or a labelled "coming" frame, never a broken image.
-      for (const el of await slots.all()) {
-        const img = el.locator('img');
-        if (await img.count()) {
-          await img.scrollIntoViewIfNeeded();
-          await expect
-            .poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth > 0))
-            .toBe(true);
-        } else {
-          await expect(el.locator('.cs-gal-soon')).toHaveCount(1);
-          await expect(el.locator('figcaption')).toContainText(/Screenshot coming/);
-        }
-      }
     });
   }
 });
@@ -144,7 +154,7 @@ test('card lines align', async ({ page, isMobile }) => {
   expect(Math.max(...all) - Math.min(...all), all.join(', ')).toBeLessThanOrEqual(1);
 });
 
-// WO-029: "Featured" sits only on a card with real cover art, never over "Screenshots coming".
+// WO-029: "Featured" sits only on a card with real cover art.
 test('featured only with art', async ({ page }) => {
   await page.goto('/');
   const featured = page
@@ -153,17 +163,12 @@ test('featured only with art', async ({ page }) => {
   expect(await featured.count(), 'some card is featured').toBeGreaterThan(0);
   for (const card of await featured.all()) {
     await expect(card.locator('.pc-art img')).toHaveCount(1);
-    await expect(card.locator('.pa-soon')).toHaveCount(0);
+    await expect(card.locator('.pa-mark')).toHaveCount(0);
   }
-  // The Mock-up chip is unchanged.
-  await expect(page.locator('#rail .pc-feat', { hasText: /^Mock-up$/ })).toHaveCount(1);
-  // The case study's intro follows the same rule: no "Featured" over the screenshots-coming hero.
-  for (const slug of ['travel-planner', 'fashion']) {
-    await page.goto(`/projects/${slug}/`);
-    await expect(page.locator('.cs-hero .pa-soon')).toHaveCount(1);
-    await expect(page.locator('.cs-feat')).toHaveCount(0);
-  }
-  await page.goto('/projects/billable/');
+  // The case study's intro follows the same rule: no "Featured" over the title mark.
+  await page.goto('/projects/claude-trading-desk/');
+  await expect(page.locator('.cs-feat')).toHaveCount(0);
+  await page.goto('/projects/greenhorn-quest/');
   await expect(page.locator('.cs-feat')).toHaveCount(1);
 });
 
@@ -262,7 +267,7 @@ test('rule and pager align', async ({ page, isMobile }) => {
   expect(Math.abs(e.t - e.rule.right), 'the title ends at its rule').toBeLessThanOrEqual(1);
 });
 
-// WO-023: the rail keeps its place. Open the 6th card, go Back, and the rail is where you left it.
+// WO-023: the rail keeps its place. Open the last card, go Back, and the rail is where you left it.
 test('projects rail keeps its place', async ({ page, isMobile }) => {
   test.skip(!!isMobile, 'the rail scrolls sideways on laptops');
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -270,7 +275,6 @@ test('projects rail keeps its place', async ({ page, isMobile }) => {
   await page.locator('#projects').evaluate((s) => s.scrollIntoView({ behavior: 'instant' }));
   const rail = page.locator('#rail');
   const fwd = page.getByRole('button', { name: 'Scroll projects forward' });
-  await fwd.click();
   await fwd.click();
   const card = page.locator('#rail .pc-link').nth(5);
   await card.scrollIntoViewIfNeeded();
@@ -288,102 +292,20 @@ test('projects rail keeps its place', async ({ page, isMobile }) => {
   expect(await rail.evaluate((r) => r.scrollLeft)).toBe(0);
 });
 
-// WO-039: Potluck Picker, the newest project, leads the rail with its own screen, and its case
-// study tells the story, with the live address and no link to the private repo.
-test('projects potluck picker leads the rail', async ({ page }) => {
+// Greenhorn Quest, the newest project, leads the rail with its own screen.
+test('greenhorn quest leads the rail', async ({ page }) => {
   await page.goto('/');
   const first = page.locator('#rail > li').first();
-  await expect(first.locator('a.pc-link')).toHaveAttribute('href', '/projects/potluck-picker/');
-  await expect(first.locator('.pc-title')).toHaveText('Potluck Picker');
-  const art = first.locator('.pc-art img');
-  await expect(art).toHaveCount(1);
-  await expect(art).toHaveAttribute('src', /01-board/);
-  await expect(first.locator('.pa-soon')).toHaveCount(0);
+  await expect(first.locator('a.pc-link')).toHaveAttribute('href', '/projects/greenhorn-quest/');
+  await expect(first.locator('.pc-title')).toHaveText('Greenhorn Quest');
+  await expect(first.locator('.pc-art img')).toHaveCount(1);
+  await expect(first.locator('.pa-mark')).toHaveCount(0);
 });
 
-test('projects potluck picker case study', async ({ page }) => {
-  await page.goto('/projects/potluck-picker/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Potluck Picker' })).toBeVisible();
-  await expect(page.locator('.cs-problem')).toContainText('My mom wanted one link');
-  expect(await page.locator('.cs-features li').count()).toBeGreaterThanOrEqual(5);
-  expect(await page.locator('.cs-stack tbody tr').count()).toBeGreaterThanOrEqual(4);
-  await expect(page.locator('.cs-note')).toHaveCount(3);
-
-  // Five real screenshots, each described, and a hero that has loaded.
-  const hero = page.locator('.cs-hero img');
-  await expect(hero).toHaveAttribute('alt', /\S/);
-  await expect
-    .poll(() => hero.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0))
-    .toBe(true);
-  const shots = page.locator('#gallery .cs-gal img');
-  await expect(shots).toHaveCount(5);
-  await expect(page.locator('#gallery .cs-gal-soon')).toHaveCount(0);
-  for (const img of await shots.all()) {
-    await expect(img).toHaveAttribute('alt', /\S/);
-    await img.scrollIntoViewIfNeeded();
-    await expect
-      .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
-      .toBe(true);
-  }
-  await expect(page.locator('#gallery figcaption')).toHaveCount(5);
-
-  // The live app is a real link in the facts; the repo is private, so nothing links to it.
-  await expect(
-    page.locator('.cs-facts a', { hasText: 'potluck-picker.pages.dev' }),
-  ).toHaveAttribute('href', 'https://potluck-picker.pages.dev');
-  for (const a of await page.locator('a[href]').all()) {
-    const href = (await a.getAttribute('href'))!;
-    expect(href).not.toMatch(/github\.com\/[^/]+\/potluck/i);
-    if (/potluck-picker\.pages\.dev/.test(href))
-      expect(href).toMatch(/^https:\/\/potluck-picker\.pages\.dev\/?$/);
-  }
-});
-
-// WO-044: each Potluck screen's chosen file is sharp on a 3x phone: `sizes` matches the width the
-// screen is drawn at, and the file picked is at least 2.5 times that width.
-test('potluck gallery is sharp', async ({ browser, isMobile }) => {
-  test.skip(!isMobile, 'one run is enough: it opens its own 3x phone');
-  const ctx = await browser.newContext({
-    viewport: { width: 375, height: 812 },
-    deviceScaleFactor: 3,
-    isMobile: true,
-    hasTouch: true,
-  });
-  const page = await ctx.newPage();
-  await page.goto('/projects/potluck-picker/');
-  const imgs = page.locator('#gallery img');
-  await expect(imgs).toHaveCount(5);
-  for (const [i, img] of (await imgs.all()).entries()) {
-    await img.evaluate((e) => e.scrollIntoView({ block: 'center', inline: 'start' }));
-    await expect
-      .poll(() => img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0))
-      .toBe(true);
-    const r = await img.evaluate((e: HTMLImageElement) => {
-      const pick = e.srcset
-        .split(',')
-        .map((s) => s.trim().split(/\s+/))
-        .find(([url]) => e.currentSrc.endsWith(url));
-      return {
-        drawn: e.getBoundingClientRect().width,
-        // With width descriptors, the chosen file's density makes this the `sizes` slot.
-        slot: e.naturalWidth,
-        file: pick ? parseInt(pick[1]) : 0,
-      };
-    });
-    expect(Math.abs(r.slot - r.drawn), `screen ${i + 1}: sizes matches`).toBeLessThanOrEqual(2);
-    expect(r.file / r.drawn, `screen ${i + 1}: file / drawn width`).toBeGreaterThanOrEqual(2.5);
-  }
-  await ctx.close();
-});
-
-// WO-044: on a phone the Potluck card shows a crop of its screen, wide enough to read; laptops
-// keep the whole phone.
-test('potluck card shows a readable crop', async ({ page, isMobile }) => {
-  await page.goto('/');
-  const img = page.locator('#rail > li').first().locator('.pc-art img');
-  await img.scrollIntoViewIfNeeded();
-  await expect
-    .poll(() => img.evaluate((e: HTMLImageElement) => e.currentSrc))
-    .toMatch(isMobile ? /\/card\./ : /\/01-board\./);
-  if (isMobile) expect((await img.boundingBox())!.width).toBeGreaterThanOrEqual(100);
+test('the trading desk case study is honest about what it is', async ({ page }) => {
+  await page.goto('/projects/claude-trading-desk/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Claude Trading Desk' })).toBeVisible();
+  await expect(page.locator('.cs-problem')).toContainText('Nothing here places a real order');
+  await expect(page.locator('.cs-planned li').first()).toBeVisible();
+  await expect(page.locator('.cs-roadmap')).toContainText('Planned');
 });

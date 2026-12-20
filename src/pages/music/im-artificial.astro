@@ -1,0 +1,396 @@
+---
+// The album "I'm Artificial", playable on this site. A native audio element (preload="none": nothing
+// downloads until a track is played), with our own accessible controls. Dark in both colour
+// schemes like the rest of Music. Vanilla script, no dependencies.
+import Shell from '../../system/Shell.astro';
+import { Image } from 'astro:assets';
+import { album } from '../../lib/music';
+import cover from '../../assets/music/im-artificial.jpg';
+
+const mmss = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+const first = album.tracks[0];
+---
+
+<Shell title={`${album.title} · album`} description={album.blurb}>
+  <article class="al ln-dark" data-album>
+    <div class="ln-wrap al-layout">
+      <header class="al-intro">
+        <p class="al-back">
+          <a href="/#music">
+            <span aria-hidden="true">←</span> All music
+          </a>
+        </p>
+        <p class="label">Album · {album.tracks.length} tracks</p>
+        <h1 class="al-title">{album.title}</h1>
+        <p class="al-blurb">{album.blurb}</p>
+        <p class="al-orig">
+          <a class="ln-link" href={album.original} rel="noopener">
+            Open the original player <span aria-hidden="true">↗</span>
+          </a>
+        </p>
+      </header>
+
+      <div class="al-side">
+        <Image
+          class="al-cover"
+          src={cover}
+          alt="Cover art for the album I'm Artificial."
+          widths={[320, 640]}
+          sizes="(min-width: 900px) 320px, 70vw"
+          loading="eager"
+        />
+      </div>
+
+      <section class="al-sec" aria-labelledby="al-now-h">
+        <h2 id="al-now-h" class="label">
+          Player
+        </h2>
+        <audio data-audio preload="none" src={first.src}></audio>
+        <p class="al-now" aria-live="polite">
+          <span class="al-now-k">Now playing</span>
+          <span class="al-now-t" data-now>
+            {first.title}
+          </span>
+        </p>
+        <div class="al-ctl">
+          <button type="button" class="al-btn" data-prev aria-label="Previous track">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 5h2v14H6zM20 5v14L9 12z" />
+            </svg>
+          </button>
+          <button type="button" class="al-btn al-play" data-play aria-label="Play">
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 4v16l13-8z" />
+            </svg>
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
+            </svg>
+          </button>
+          <button type="button" class="al-btn" data-next aria-label="Next track">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M16 5h2v14h-2zM4 5v14l11-7z" />
+            </svg>
+          </button>
+        </div>
+        <div class="al-seek">
+          <span class="ln-num" data-cur aria-hidden="true">
+            0:00
+          </span>
+          <input
+            type="range"
+            min="0"
+            max={first.seconds}
+            step="1"
+            value="0"
+            data-seek
+            aria-label="Seek"
+            aria-valuetext={`0:00 of ${mmss(first.seconds)}`}
+          />
+          <span class="ln-num" data-dur aria-hidden="true">
+            {mmss(first.seconds)}
+          </span>
+        </div>
+      </section>
+
+      <section class="al-sec" aria-labelledby="al-list-h">
+        <h2 id="al-list-h" class="label">
+          Tracks
+        </h2>
+        <ol class="al-list">
+          {album.tracks.map((t, i) => (
+            <li>
+              <button
+                type="button"
+                class="al-track"
+                data-track={i}
+                data-src={t.src}
+                data-seconds={t.seconds}
+                aria-current={i === 0 ? 'true' : undefined}
+              >
+                <span class="al-n ln-num" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span class="al-name">{t.title}</span>
+                <span class="al-time ln-num" aria-hidden="true">
+                  {mmss(t.seconds)}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        <noscript>
+          <p class="al-orig">
+            Playback needs scripting.{' '}
+            <a class="ln-link" href={album.original} rel="noopener">
+              Open the original player
+            </a>
+            .
+          </p>
+        </noscript>
+      </section>
+    </div>
+  </article>
+</Shell>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-album]');
+  const audio = root?.querySelector<HTMLAudioElement>('[data-audio]');
+  if (root && audio) {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const play = $<HTMLButtonElement>('[data-play]');
+    const seek = $<HTMLInputElement>('[data-seek]');
+    const now = $('[data-now]');
+    const cur = $('[data-cur]');
+    const dur = $('[data-dur]');
+    const items = [...root.querySelectorAll<HTMLButtonElement>('[data-track]')];
+    let i = 0;
+    const fmt = (n: number) =>
+      `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
+    const total = () =>
+      isFinite(audio.duration) && audio.duration > 0
+        ? audio.duration
+        : Number(items[i].dataset.seconds);
+    const paint = () => {
+      const t = audio.currentTime;
+      seek.max = String(Math.floor(total()));
+      seek.value = String(Math.floor(t));
+      seek.setAttribute('aria-valuetext', `${fmt(t)} of ${fmt(total())}`);
+      cur.textContent = fmt(t);
+      dur.textContent = fmt(total());
+    };
+    const load = (n: number, go: boolean) => {
+      i = (n + items.length) % items.length;
+      audio.src = items[i].dataset.src ?? '';
+      now.textContent = items[i].querySelector('.al-name')?.textContent ?? '';
+      items.forEach((b, k) =>
+        k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'),
+      );
+      paint();
+      if (go) void audio.play();
+    };
+    const state = () => {
+      const on = !audio.paused;
+      root.toggleAttribute('data-playing', on);
+      play.setAttribute('aria-label', on ? 'Pause' : 'Play');
+    };
+    play.addEventListener('click', () => (audio.paused ? void audio.play() : audio.pause()));
+    $('[data-prev]').addEventListener('click', () =>
+      audio.currentTime > 3 ? ((audio.currentTime = 0), paint()) : load(i - 1, !audio.paused),
+    );
+    $('[data-next]').addEventListener('click', () => load(i + 1, !audio.paused));
+    items.forEach((b, k) =>
+      b.addEventListener('click', () =>
+        k === i && !audio.paused ? audio.pause() : k === i ? void audio.play() : load(k, true),
+      ),
+    );
+    seek.addEventListener('input', () => {
+      audio.currentTime = Number(seek.value);
+      paint();
+    });
+    audio.addEventListener('timeupdate', paint);
+    audio.addEventListener('loadedmetadata', paint);
+    audio.addEventListener('play', state);
+    audio.addEventListener('pause', state);
+    audio.addEventListener('ended', () =>
+      i < items.length - 1 ? load(i + 1, true) : (load(0, false), state()),
+    );
+  }
+</script>
+
+<style>
+  .al {
+    overflow-x: clip;
+    color: var(--ln-ink);
+    background-color: color-mix(in srgb, #3b1f5e 14%, var(--ln-bg));
+  }
+  .al-layout {
+    display: grid;
+    gap: var(--space-6);
+    padding-block: var(--rhythm-top) var(--rhythm-end);
+  }
+  .al-intro,
+  .al-sec {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    min-width: 0;
+  }
+  .al-back a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    font-weight: 600;
+    font-size: var(--text-sm);
+    color: var(--ln-ink-2);
+  }
+  .al-back a:focus-visible {
+    color: var(--ln-ink);
+  }
+  @media (hover: hover) {
+    .al-back a:hover {
+      color: var(--ln-ink);
+    }
+  }
+  body.ln .al-title {
+    font-size: var(--text-3xl);
+    font-weight: 800;
+    line-height: var(--leading-tight);
+  }
+  .al-blurb {
+    max-width: var(--measure);
+    color: var(--ln-ink-2);
+    font-size: var(--text-lg);
+  }
+  .al-cover {
+    width: min(70vw, 320px);
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius-2);
+    box-shadow: 0 0 0 1px var(--ln-rule);
+  }
+  .al-now {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .al-now-k {
+    font-size: var(--text-sm);
+    color: var(--ln-ink-3);
+  }
+  .al-now-t {
+    font-family: var(--ln-display);
+    font-size: var(--text-xl);
+    font-weight: 700;
+  }
+  .al-ctl {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+  }
+  .al-btn {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: var(--ln-hairline);
+    border-radius: 50%;
+    background: var(--ln-bg-2);
+    color: var(--ln-ink);
+    cursor: pointer;
+  }
+  .al-btn svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+  }
+  .al-play {
+    width: 56px;
+    height: 56px;
+    background: var(--ln-accent);
+    color: var(--ln-accent-ink);
+    border-color: transparent;
+  }
+  .al-btn:not(.al-play):focus-visible {
+    background: var(--ln-bg-3);
+  }
+  .al-track:focus-visible .al-name {
+    text-decoration: underline;
+  }
+  .al-btn:focus-visible,
+  .al-track:focus-visible,
+  .al-seek input:focus-visible {
+    outline: 2px solid var(--ln-ink);
+    outline-offset: 3px;
+  }
+  @media (hover: hover) {
+    .al-btn:not(.al-play):hover {
+      background: var(--ln-bg-3);
+    }
+  }
+  .al-btn:active {
+    scale: var(--press-scale);
+  }
+  .al-btn:not(.al-play):active {
+    background: var(--ln-bg-3);
+  }
+  .al .i-pause,
+  .al[data-playing] .i-play {
+    display: none;
+  }
+  .al[data-playing] .i-pause {
+    display: block;
+  }
+  .al-seek {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-3);
+    align-items: center;
+    max-width: 480px;
+    font-size: var(--text-sm);
+    color: var(--ln-ink-2);
+  }
+  .al-seek input {
+    width: 100%;
+    min-height: 44px;
+    accent-color: var(--ln-accent);
+    cursor: pointer;
+  }
+  .al-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: var(--ln-hairline);
+    max-width: 560px;
+  }
+  .al-track {
+    display: grid;
+    grid-template-columns: 2.5ch minmax(0, 1fr) auto;
+    gap: var(--space-3);
+    align-items: center;
+    width: 100%;
+    min-height: 48px;
+    padding: var(--space-2) 0;
+    border: 0;
+    border-bottom: var(--ln-hairline);
+    background: none;
+    color: var(--ln-ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .al-n,
+  .al-time {
+    color: var(--ln-ink-3);
+    font-size: var(--text-sm);
+  }
+  .al-track[aria-current='true'] .al-name {
+    font-weight: 700;
+    color: var(--ln-accent);
+  }
+  @media (hover: hover) {
+    .al-track:hover .al-name {
+      text-decoration: underline;
+    }
+  }
+  .al-track:active {
+    background: var(--ln-hl);
+  }
+  @media (min-width: 900px) {
+    .al-layout {
+      grid-template-columns: minmax(0, 1fr) 320px;
+      column-gap: var(--space-8);
+      align-items: start;
+    }
+    .al-intro,
+    .al-sec {
+      grid-column: 1;
+    }
+    .al-side {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+      position: sticky;
+      top: calc(var(--ln-header) + var(--space-6));
+    }
+  }
+</style>

@@ -24,9 +24,8 @@ test('hero first screen on phones', async ({ page, isMobile }) => {
   const items = [
     hero.getByRole('heading', { level: 1 }),
     hero.locator('.hero-headline'),
-    hero.getByRole('link', { name: 'Résumé' }),
     ...contacts.map((l) => hero.getByRole('link', { name: l.label, exact: true })),
-    hero.getByRole('link', { name: /See the work/ }),
+    hero.getByRole('link', { name: /See the projects/ }),
   ];
   for (const el of items) {
     await expect(el).toBeVisible();
@@ -36,13 +35,16 @@ test('hero first screen on phones', async ({ page, isMobile }) => {
       `${await el.textContent()} is in the first screen`,
     ).toBeLessThanOrEqual(812);
   }
-  await expect(hero.getByRole('link', { name: /See the work/ })).toHaveAttribute('href', '#work');
+  await expect(hero.getByRole('link', { name: /See the projects/ })).toHaveAttribute(
+    'href',
+    '#projects',
+  );
 });
 
-// WO-028, WO-032: on a laptop the first screen shows the work. The Work title is in the first
+// WO-028, WO-032: on a laptop the first screen shows the projects. The Work title is in the first
 // viewport at 1366 x 768 and 1280 x 800, and at 1440 x 900 the first engagement's kicker is too;
 // at 1366 x 768 the name, headline and hero links still are.
-test('hero shows the work above the fold', async ({ page, isMobile }) => {
+test('hero shows the projects above the fold', async ({ page, isMobile }) => {
   test.skip(isMobile, 'laptop layout');
   const inView = async (sel: string, height: number) => {
     const el = page.locator(sel).first();
@@ -57,15 +59,14 @@ test('hero shows the work above the fold', async ({ page, isMobile }) => {
     await page.evaluate(() => document.fonts.ready);
   };
   await open(1440, 900);
-  await inView('#work-h', 900);
-  await inView('#work .wk-kicker', 900);
+  await inView('#projects-h', 900);
 
   for (const [width, height] of [
     [1366, 768],
     [1280, 800],
   ]) {
     await open(width, height);
-    await inView('#work-h', height);
+    await inView('#projects-h', height);
   }
 
   await open(1366, 768);
@@ -74,57 +75,22 @@ test('hero shows the work above the fold', async ({ page, isMobile }) => {
   }
 });
 
-// WO-032: the pillars are quiet. No rules above, below or between them, and each title runs in at
-// the same size as its body (weight 600, not a bold column head).
-test('hero pillars are quiet', async ({ page }) => {
-  for (const width of [375, 800, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto('/');
-    const facts = page.locator('#hero .hero-facts');
-    await expect(facts.locator('dt')).toHaveCount(3);
-    const borders = await facts.evaluate((dl) =>
-      [dl, ...dl.querySelectorAll('*')].flatMap((el) => {
-        const s = getComputedStyle(el);
-        return ['top', 'right', 'bottom', 'left']
-          .filter((side) => parseFloat(s.getPropertyValue(`border-${side}-width`)) > 0)
-          .map((side) => `${el.tagName.toLowerCase()} border-${side}`);
-      }),
-    );
-    expect(borders, `${width}: pillar rules`).toEqual([]);
-    const runs = await facts.locator(':scope > div').evaluateAll((pillars) =>
-      pillars.map((d) => {
-        const [dt, dd] = [d.querySelector('dt')!, d.querySelector('dd')!].map((el) =>
-          getComputedStyle(el),
-        );
-        return {
-          title: dt.fontSize,
-          body: dd.fontSize,
-          weight: dt.fontWeight,
-          display: dt.display,
-        };
-      }),
-    );
-    for (const r of runs) {
-      expect(r.title, `${width}: title size is the body size`).toBe(r.body);
-      expect(r.weight, `${width}: title weight`).toBe('600');
-      expect(r.display, `${width}: the title runs in`).toBe('inline');
-    }
-  }
+// Polish: the hero is the name, one sentence and the links; no intro paragraphs or pillars.
+test('hero is one sentence and the links', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#hero .hero-facts, #hero .hero-intro')).toHaveCount(0);
+  await expect(page.locator('#hero .hero-headline')).toHaveCount(1);
 });
 
-// WO-032: on a tablet (one column) the sleeve is capped, so the name is in the top half of an
-// 800 x 1000 screen, and no pillar title wraps (a run-in title takes one line).
-test('hero on tablets', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'tablet layout');
-  await page.setViewportSize({ width: 800, height: 1000 });
+// On phones the name and pitch come first and are on the first screen at 375 x 812.
+test('hero pitch is on the first phone screen', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'sets its own viewport');
+  await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
-  await page.evaluate(() => document.fonts.ready);
-  const name = (await page.locator('#hero .hero-name').boundingBox())!;
-  expect(name.y, 'name top at 800 x 1000').toBeLessThanOrEqual(500);
-  const lines = await page
-    .locator('#hero .hero-facts dt')
-    .evaluateAll((dts) => dts.map((dt) => dt.getClientRects().length));
-  expect(lines, 'lines per pillar title').toEqual([1, 1, 1]);
+  const pitch = (await page.locator('#hero .hero-headline').boundingBox())!;
+  const cover = (await page.locator('#hero .hero-sleeve').boundingBox())!;
+  expect(pitch.y + pitch.height).toBeLessThanOrEqual(812);
+  expect(cover.y).toBeGreaterThan(pitch.y);
 });
 
 test('contact links are honest', async ({ page }) => {
@@ -210,7 +176,7 @@ test('resume pdf', async ({ page, request }) => {
   ).toHaveLength(1);
   expect(headings[1], 'then "Résumé"').toBe('H2');
 
-  await page.goto('/');
+  await page.goto('/work');
   const link = page.locator('#resume').getByRole('link', { name: 'Download résumé (PDF)' });
   await expect(link).toHaveAttribute('href', '/resume.pdf');
   await expect(link).toHaveAttribute('download', 'Nakul-Iyer-Resume.pdf');
@@ -227,47 +193,26 @@ test('resume pdf', async ({ page, request }) => {
   execFileSync('node', ['factory/stations/resume-pdf.mjs', '--check'], { stdio: 'pipe' });
 });
 
-// WO-038: the redesign keeps every placeholder marker on screen (owner decision): the "Some
-// details to come" chip while the résumé is a placeholder, and every field still marked
-// "Placeholder" or "to come" in resume.json. A date range whose ends are both "Placeholder" shows
-// the word once.
-test('résumé keeps its placeholders', async ({ page }) => {
-  const [resume] = JSON.parse(readFileSync('src/content/resume.json', 'utf8')) as {
-    status: string;
-    experience: { start: string; end: string; bullets: string[] }[];
-    education: { school: string; detail: string }[];
-  }[];
-  const marked = (s: string) => /placeholder|to come/i.test(s);
-  const fields = [
-    ...resume.experience.flatMap((e) => [
-      e.start === e.end ? e.start : `${e.start} – ${e.end}`,
-      ...e.bullets,
-    ]),
-    ...resume.education.flatMap((e) => [e.school, e.detail]),
-  ].filter(marked);
-  expect(fields.length, 'placeholder fields in resume.json').toBeGreaterThan(0);
-
-  await page.goto('/');
+// Nothing user-facing is a placeholder: a missing date, school or contact is hidden, not flagged.
+test('résumé shows no placeholder or empty slot', async ({ page }) => {
+  await page.goto('/work');
   const section = page.locator('#resume');
-  if (resume.status === 'placeholder')
-    await expect(section.locator('.ln-ph', { hasText: 'Some details to come' })).toBeVisible();
-  // Each field is a visible leaf element of its own (a date, a bullet, a school, a detail).
-  const leaves = await section.evaluate((s) =>
-    [...s.querySelectorAll('*')]
-      .filter((el) => !el.children.length && el.getClientRects().length)
-      .map((el) => el.textContent!.trim()),
+  await expect(section).not.toContainText(/placeholder|to come|coming/i);
+  await expect(section.locator('.ln-ph')).toHaveCount(0);
+  for (const el of await section.locator('.cv-when').all())
+    expect((await el.textContent())!.trim().length).toBeGreaterThan(0);
+  const [resume] = JSON.parse(readFileSync('src/content/resume.json', 'utf8')) as {
+    education: unknown[];
+  }[];
+  await expect(section.getByRole('heading', { name: 'Education' })).toHaveCount(
+    resume.education.length ? 1 : 0,
   );
-  for (const f of new Set(fields)) {
-    const want = fields.filter((x) => x === f).length;
-    const have = leaves.filter((x) => x === f).length;
-    expect(have, `"${f}" on screen`).toBe(want);
-  }
 });
 
 test('reflow at 320', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'one narrow pass');
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto('/');
+  await page.goto('/work');
   const overflow = () =>
     page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

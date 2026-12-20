@@ -14,5 +14,5 @@ skills: [Complex domains, Discovery, Release planning]
 demo: scheduler
 demoFrame: desktop
 order: 5
-status: placeholder
+status: ready
 ---

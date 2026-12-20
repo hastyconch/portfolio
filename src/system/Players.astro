@@ -8,15 +8,15 @@ import { spotifyEmbed, youtubeEmbed } from '../lib/music';
 
 interface Props {
   song: Song;
-  /** Hide services that have no link yet instead of showing their "Link coming" state. */
+  /** Kept for callers; services without a link are always hidden, never flagged. */
   onlyAvailable?: boolean;
 }
-const { song, onlyAvailable = false } = Astro.props;
+const { song } = Astro.props;
 const d = song.data;
 const players = [
   { key: 'spotify', name: 'Spotify', url: d.spotify, embed: spotifyEmbed(d.spotify) },
   { key: 'youtube', name: 'YouTube', url: d.youtube, embed: youtubeEmbed(d.youtube) },
-].filter((p) => !onlyAvailable || (p.url && p.embed));
+].filter((p) => p.url && p.embed);
 ---
 
 {players.length > 0 && (
@@ -51,15 +51,7 @@ const players = [
               </span>
             </a>
           </>
-        ) : (
-          <p class="pl-play is-soon">
-            <span class="pl-ico" aria-hidden="true" />
-            <span class="pl-text">
-              <strong>{p.name}</strong>
-              <small>Link coming</small>
-            </span>
-          </p>
-        )}
+        ) : null}
       </li>
     ))}
   </ul>

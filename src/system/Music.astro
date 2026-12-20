@@ -8,11 +8,11 @@
 // selected song is kept in the URL (#song-<id>). Without scripting every panel shows, stacked, as
 // a plain article: the script adds the tab roles (WO-030), so there are no tab panels without tabs.
 import type { Music, Song } from '../lib/content';
-import Placeholder from './Placeholder.astro';
 import SongArt from './SongArt.astro';
 import Players from './Players.astro';
 import { Image } from 'astro:assets';
-import { voice } from '../lib/music';
+import { voice, album, hasPage } from '../lib/music';
+import albumCover from '../assets/music/im-artificial.jpg';
 
 interface Props {
   songs: Song[];
@@ -25,8 +25,6 @@ const say = voice(music);
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const first = songs[0]?.data.artColors ?? ['#3b1f5e', '#e07a5f'];
-const placeholder =
-  music.status === 'placeholder' || songs.some((s) => s.data.status === 'placeholder');
 const [lead, ...story] = music.story.map(say);
 ---
 
@@ -41,28 +39,50 @@ const [lead, ...story] = music.story.map(say);
       <h2 id="music-h" class="mu-h2">
         Music
       </h2>
-      <div class="mu-story" data-story>
-        <p class="mu-story-lead">{lead}</p>
-        {story.map((p) => (
-          <p class="mu-story-p">{p}</p>
-        ))}
-        <ul class="mu-story-facts">
-          <li>Released {music.releasedAs ? `as ${music.releasedAs}` : 'on streaming services'}</li>
-          {music.links.map((l) => (
-            <li>
-              <a class="ln-link" href={l.href} rel="noopener">
-                {l.label}
-              </a>
-            </li>
-          ))}
-          {placeholder && (
-            <li>
-              <Placeholder label="Story & lyrics to come" />
-            </li>
-          )}
-        </ul>
-      </div>
     </header>
+
+    <div class="mu-album">
+      <Image
+        class="mu-album-art"
+        src={albumCover}
+        alt="Cover art for the album I'm Artificial."
+        widths={[240, 480]}
+        sizes="(min-width: 760px) 240px, 160px"
+        loading="lazy"
+        decoding="async"
+      />
+      <div class="mu-album-text">
+        <p class="label">Album · 10 tracks</p>
+        <h3 class="mu-album-t">{album.title}</h3>
+        <p class="mu-album-p">{album.blurb}</p>
+        <p class="mu-call">
+          <a class="mu-call-a" href={album.href}>
+            Listen to the album
+          </a>
+          <span class="mu-call-arrow" aria-hidden="true">
+            →
+          </span>
+        </p>
+      </div>
+    </div>
+
+    <div class="mu-story" id="music-songs" data-story>
+      <h3 class="mu-earlier">Earlier songs</h3>
+      <p class="mu-story-lead">{lead}</p>
+      {story.map((p) => (
+        <p class="mu-story-p">{p}</p>
+      ))}
+      <ul class="mu-story-facts">
+        <li>Released {music.releasedAs ? `as ${music.releasedAs}` : 'on streaming services'}</li>
+        {music.links.map((l) => (
+          <li>
+            <a class="ln-link" href={l.href} rel="noopener">
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
 
     <div class="mu-stage">
       <div class="mu-tabs" data-tabs>
@@ -101,6 +121,7 @@ const [lead, ...story] = music.story.map(say);
         const d = s.data;
         const notes = d.lyrics.filter((l) => l.note).length;
         // Promise the stories only once the song has notes on its lines (art. 7).
+        const page = hasPage(d);
         const cta =
           notes > 0
             ? 'Read the lyrics and the stories behind the lines'
@@ -124,31 +145,34 @@ const [lead, ...story] = music.story.map(say);
                     <span class="label">
                       Track {i + 1} · {d.year}
                     </span>
-                    {d.status === 'placeholder' && <Placeholder />}
                   </p>
                   <h3 class="mu-title" id={`mu-title-${s.id}`}>
                     {d.title}
                   </h3>
                   <p class="mu-release">{release}</p>
                 </div>
-                <div class="mu-about">
-                  <h4 class="label">About this song</h4>
-                  <p>{say(d.meaning)}</p>
-                </div>
-                <p class="mu-call">
-                  <a
-                    class="mu-call-a"
-                    href={`/music/${s.id}/`}
-                    aria-label={`${cta}: ${d.title}`}
-                    data-song-link
-                  >
-                    {cta}
-                  </a>
-                  <span class="mu-call-arrow" aria-hidden="true">
-                    →
-                  </span>
-                </p>
-                <Players song={s} onlyAvailable />
+                {d.meaning.trim() && (
+                  <div class="mu-about">
+                    <h4 class="label">About this song</h4>
+                    <p>{say(d.meaning)}</p>
+                  </div>
+                )}
+                {page && (
+                  <p class="mu-call">
+                    <a
+                      class="mu-call-a"
+                      href={`/music/${s.id}/`}
+                      aria-label={`${cta}: ${d.title}`}
+                      data-song-link
+                    >
+                      {cta}
+                    </a>
+                    <span class="mu-call-arrow" aria-hidden="true">
+                      →
+                    </span>
+                  </p>
+                )}
+                <Players song={s} />
               </div>
             </div>
           </article>
@@ -223,7 +247,7 @@ const [lead, ...story] = music.story.map(say);
                 <p class="mu-feat-t">{f.data.title}</p>
                 <p class="mu-feat-c">{say(f.data.credits)}</p>
                 {f.data.release && <p class="mu-feat-r">{f.data.release}</p>}
-                <Players song={f} onlyAvailable />
+                <Players song={f} />
               </div>
             </li>
           ))}
@@ -386,7 +410,55 @@ const [lead, ...story] = music.story.map(say);
     font-weight: 700;
     line-height: var(--leading-tight);
   }
+  .mu-album {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: end;
+    margin-bottom: var(--rhythm-head);
+  }
+  .mu-album-art {
+    width: 160px;
+    height: 160px;
+    object-fit: cover;
+    border-radius: var(--radius-2);
+    box-shadow: 0 0 0 1px var(--ln-rule);
+    background: var(--ln-bg-3);
+  }
+  .mu-album-text {
+    display: grid;
+    gap: var(--space-2);
+    max-width: var(--measure);
+  }
+  body.ln .mu-album-t {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    line-height: var(--leading-tight);
+  }
+  .mu-album-p {
+    color: var(--ln-ink-2);
+  }
+  body.ln .mu-earlier {
+    font-size: var(--text-lg);
+    font-weight: 700;
+  }
+  @media (max-width: 559px) {
+    .mu-album {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (min-width: 760px) {
+    .mu-album {
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: var(--space-7);
+    }
+    .mu-album-art {
+      width: 240px;
+      height: 240px;
+    }
+  }
   .mu-story {
+    margin-bottom: var(--rhythm-head);
     display: grid;
     gap: var(--space-3);
     max-width: var(--measure);

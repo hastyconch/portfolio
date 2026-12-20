@@ -3,7 +3,6 @@
 // roadmap (clearly labelled as planned), the stack and why, and engineering notes.
 import type { Project } from '../lib/content';
 import Shell from './Shell.astro';
-import Placeholder from './Placeholder.astro';
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
@@ -30,7 +29,9 @@ const cover = d.cover;
 const heroShot = cover?.image ?? fromSlot(cover?.slot);
 const frame = cover?.frame ?? 'browser';
 const isGame = frame === 'game';
-const gallery = d.gallery?.items.map((g) => ({ ...g, src: g.image ?? fromSlot(g.slot) }));
+const gallery = d.gallery?.items
+  .map((g) => ({ ...g, src: g.image ?? fromSlot(g.slot) }))
+  .filter((g) => g.src);
 // Each shot's width as laid out below (WO-044), so a 3x phone gets a sharp file: phones scroll a
 // row of 85% items (62% for a tall one) of the column, which is 100vw less a 1rem gutter under
 // 400px and 92vw (a 4vw gutter) to 760px; then a 4-column grid with 1rem gaps, beside the
@@ -40,14 +41,14 @@ const galSizes = {
   wide: '(min-width: 1240px) 444px, (min-width: 1000px) calc(50vw - 11rem), (min-width: 760px) calc(46vw - 0.5rem), (min-width: 400px) 78vw, calc(85vw - 1.7rem)',
   tall: '(min-width: 1240px) 214px, (min-width: 1000px) calc(25vw - 6rem), (min-width: 760px) calc(23vw - 0.75rem), (min-width: 400px) 57vw, calc(62vw - 1.25rem)',
 };
-const pending = gallery?.some((g) => !g.src);
+const hasGallery = !!d.gallery && !!gallery?.length;
 // WO-024: a playable case study says so in its hero, so phones see it before scrolling.
 const playable = d.demo === 'billable' && Astro.slots.has('play');
 const contents = [
   ...(d.demo === 'billable' ? [{ id: 'play', label: 'Play a room' }] : []),
   { id: 'problem', label: 'Problem' },
   { id: 'features', label: 'What it does' },
-  ...(d.gallery ? [{ id: 'gallery', label: d.gallery.title }] : []),
+  ...(hasGallery ? [{ id: 'gallery', label: d.gallery!.title }] : []),
   ...(d.planned.length ? [{ id: 'roadmap', label: 'Roadmap' }] : []),
   { id: 'stack', label: 'Stack' },
   { id: 'notes', label: 'Engineering notes' },
@@ -89,13 +90,8 @@ const contents = [
                   decoding="async"
                 />
               ) : (
-                <div class="pa-soon" role="img" aria-label={`${d.title}: screenshots coming`}>
-                  <span class="pa-sk" />
-                  <span class="pa-sk" />
-                  <span class="pa-sk" />
-                  <span class="pa-soon-t" aria-hidden="true">
-                    Screenshots coming
-                  </span>
+                <div class="pa-mark" aria-hidden="true">
+                  <span>{d.title}</span>
                 </div>
               )}
             </div>
@@ -113,10 +109,16 @@ const contents = [
           <p class="label cs-k">
             Case study
             {d.featured && heroShot && <span class="cs-feat">Featured</span>}
-            {d.status === 'placeholder' && <Placeholder />}
           </p>
           <h1 class="cs-title">{d.title}</h1>
           <p class="cs-tagline">{d.tagline}</p>
+          {d.live && (
+            <p class="cs-live">
+              <a class="cs-live-a" href={d.live} rel="noopener">
+                Visit the live site <span aria-hidden="true">↗</span>
+              </a>
+            </p>
+          )}
           <dl class="cs-facts">
             <div>
               <dt>Year</dt>
@@ -130,14 +132,6 @@ const contents = [
               <dt>Platforms</dt>
               <dd>{d.platforms.join(' · ')}</dd>
             </div>
-            {d.live && (
-              <div>
-                <dt>Live</dt>
-                <dd>
-                  <a href={d.live}>{new URL(d.live).host}</a>
-                </dd>
-              </div>
-            )}
           </dl>
           {playable && (
             <p class="cs-playit">
@@ -193,19 +187,19 @@ const contents = [
           </ul>
         </section>
 
-        {d.gallery && gallery && (
+        {hasGallery && d.gallery && gallery && (
           <section id="gallery" class="cs-sec cs-gallery" aria-label={d.gallery.title}>
             <h2 id="gallery-h" class="cs-h">
               {d.gallery.title}
             </h2>
             <p class="cs-gal-intro">{d.gallery.intro}</p>
             <ul
-              class:list={['cs-gal', { 'cs-gal-game': isGame, 'cs-gal-waiting': pending }]}
+              class:list={['cs-gal', { 'cs-gal-game': isGame }]}
               aria-label={d.gallery.title}
               tabindex="0"
             >
               {gallery.map((g) => (
-                <li class:list={['cs-gal-item', `cs-gal-${g.shape}`, { 'cs-gal-pending': !g.src }]}>
+                <li class:list={['cs-gal-item', `cs-gal-${g.shape}`]}>
                   <figure>
                     {g.src && isGame ? (
                       <img
@@ -226,28 +220,12 @@ const contents = [
                         loading="lazy"
                         decoding="async"
                       />
-                    ) : (
-                      <div class="cs-gal-soon" aria-hidden="true">
-                        <span class="pa-sk" />
-                        <span class="pa-sk" />
-                        <span class="pa-sk" />
-                        <span class="cs-gal-soon-t">Screenshot coming</span>
-                      </div>
-                    )}
-                    <figcaption>
-                      {!g.src && <span class="visually-hidden">Screenshot coming: </span>}
-                      {g.caption}
-                    </figcaption>
+                    ) : null}
+                    <figcaption>{g.caption}</figcaption>
                   </figure>
                 </li>
               ))}
             </ul>
-            {pending && (
-              <p class="cs-gal-note">
-                Screenshots are on their way. This app runs on real accounts and personal data, so
-                they will be taken on demo data.
-              </p>
-            )}
           </section>
         )}
 
@@ -391,8 +369,7 @@ const contents = [
     padding: var(--space-1);
     border-radius: var(--radius-3);
   }
-  .pa-phone .pa-dev :global(img),
-  .pa-phone .pa-soon {
+  .pa-phone .pa-dev :global(img) {
     border-radius: var(--radius-2);
   }
   /* Browser: a window that runs off the right and bottom edges. */
@@ -431,31 +408,48 @@ const contents = [
     border-radius: var(--radius-1);
     image-rendering: pixelated;
   }
-  /* Screenshots coming: a quiet sketch of a screen, not a broken image. */
-  .pa-soon {
+  /* No screenshot: the title on a wash of the project's colour. */
+  .pa-mark {
     display: grid;
-    align-content: start;
-    gap: 4cqi;
+    place-items: center;
     height: 100%;
-    padding: 5cqi 4cqi;
-    background: color-mix(in srgb, var(--bd) 10%, var(--ln-bg-3));
+    padding: 6cqi;
+    text-align: center;
+    background: color-mix(in srgb, var(--bd) 22%, var(--ln-bg-3));
+    color: var(--ln-ink);
   }
-  .pa-sk {
-    height: 3cqi;
-    border-radius: var(--radius-full);
-    background: color-mix(in srgb, var(--bd) 28%, var(--ln-bg-3));
-  }
-  .pa-sk:first-child {
-    width: 60%;
-    height: 5cqi;
-    background: color-mix(in srgb, var(--bd) 60%, var(--ln-bg-3));
-  }
-  .pa-soon-t {
-    margin-top: 4cqi;
-    font-size: var(--text-xs);
+  .pa-mark span {
     font-weight: 700;
-    line-height: var(--leading-snug);
-    color: var(--ln-ink-2);
+    font-size: clamp(1.25rem, 6cqi, 2.5rem);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  .cs-live {
+    margin: 0;
+  }
+  .cs-live-a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-2);
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--ln-accent-ink);
+    background: var(--ln-accent);
+    transition: scale var(--dur-quick) var(--ease-out);
+  }
+  .cs-live-a:focus-visible {
+    scale: 1.02;
+  }
+  @media (hover: hover) {
+    .cs-live-a:hover {
+      scale: 1.02;
+    }
+  }
+  .cs-live-a:active {
+    scale: var(--press-scale);
   }
 
   .cs-intro {
@@ -501,7 +495,7 @@ const contents = [
     padding: 0 var(--space-2);
     border: var(--ln-hairline);
     border-radius: var(--radius-full);
-    color: var(--ln-ink-2);
+    color: var(--ln-accent);
   }
   body.ln .cs-title {
     font-size: var(--text-3xl);
@@ -922,8 +916,7 @@ const contents = [
   .cs-gal figure {
     margin: 0;
   }
-  .cs-gal :global(img),
-  .cs-gal-soon {
+  .cs-gal :global(img) {
     display: block;
     width: 100%;
     height: auto;
@@ -934,47 +927,6 @@ const contents = [
   }
   .cs-gal-game :global(img) {
     image-rendering: pixelated;
-  }
-  /* A slot waiting for the owner's screenshot: a small sketch of the screen it will hold,
-     quietly labelled, so the gallery reads as "coming", not as broken images. */
-
-  .cs-gal.cs-gal-waiting .cs-gal-item {
-    grid-column: auto;
-  }
-  .cs-gal-pending figure {
-    container-type: inline-size;
-  }
-  .cs-gal-soon {
-    display: grid;
-    align-content: start;
-    gap: 6cqi;
-    padding: 10cqi 8cqi;
-    aspect-ratio: 16 / 10;
-    background: color-mix(in srgb, var(--bd) 10%, var(--ln-bg-3));
-    outline-style: dashed;
-    outline-color: color-mix(in srgb, var(--ln-ink) 25%, transparent);
-  }
-  .cs-gal-soon .pa-sk {
-    height: 5cqi;
-  }
-  .cs-gal-soon .pa-sk:first-child {
-    height: 8cqi;
-  }
-  .cs-gal-soon-t {
-    margin-top: 6cqi;
-    font-size: var(--text-2xs);
-    font-weight: 600;
-    line-height: var(--leading-snug);
-    color: var(--ln-ink-2);
-  }
-  .cs-gal-tall .cs-gal-soon {
-    aspect-ratio: 9 / 16;
-  }
-  .cs-gal-note {
-    max-width: var(--measure);
-    margin-top: var(--space-5);
-    font-size: var(--text-sm);
-    color: var(--ln-ink-3);
   }
   .cs-gal figcaption {
     margin-top: var(--space-2);
@@ -988,9 +940,6 @@ const contents = [
     .cs-gal-wide {
       grid-column: span 2;
     }
-  }
-  .cs-gal.cs-gal-waiting {
-    grid-template-columns: repeat(auto-fill, minmax(8rem, 10rem));
   }
 
   /* Billable mini-room: its Goal / Controls headings take the site's label style. */

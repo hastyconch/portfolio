@@ -49,7 +49,6 @@ import PipelineDemo from '../demos/pipeline/PipelineDemo.tsx';
 import SchedulerDemo from '../demos/scheduler/SchedulerDemo.tsx';
 import DemoFrame from './DemoFrame.astro';
 import SideHead from './SideHead.astro';
-import Placeholder from './Placeholder.astro';
 
 interface Props {
   work: Work[];
@@ -57,7 +56,7 @@ interface Props {
 const { work } = Astro.props;
 const companies = [...new Set(work.map((w) => w.data.years))];
 const lead = `Client engagements at ${companies.join(' and ')}. The ones with a demo come first; each demo is playable, built on an invented brand and mock data.`;
-// Demos that are built. Others with a demo show the "coming soon" plate.
+// Demos that are built.
 const LIVE = new Set(['airline', 'grocer', 'pipeline', 'scheduler']);
 // Wide demos (desktop window, diagram) sit full-width under the summary on desktop.
 const isWide = (frame: string) => frame === 'desktop' || frame === 'diagram';
@@ -131,7 +130,6 @@ const others = work.filter((w) => w.data.demo === 'none');
                     <span class="visually-hidden">Role: </span>
                     {d.role}
                   </span>
-                  {d.status === 'placeholder' && <Placeholder />}
                 </p>
                 <h3 id={hid} class="wk-title" tabindex="-1">
                   {d.title}
@@ -222,7 +220,6 @@ const others = work.filter((w) => w.data.demo === 'none');
                     <SchedulerDemo client:visible />
                   </DemoFrame>
                 )}
-                {!live && <DemoFrame frame={d.demoFrame} coming size="sm" />}
                 {tryIt && (
                   <button
                     type="button"
@@ -286,7 +283,6 @@ const others = work.filter((w) => w.data.demo === 'none');
                     <span class="visually-hidden">Role: </span>
                     {d.role}
                   </span>
-                  {d.status === 'placeholder' && <Placeholder />}
                 </p>
                 <h4 class="wk-item-title">{d.title}</h4>
                 <p class="wk-item-kicker">{d.kicker}</p>
