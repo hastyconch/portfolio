@@ -305,7 +305,11 @@ test('greenhorn quest leads the rail', async ({ page }) => {
 test('the trading desk case study is honest about what it is', async ({ page }) => {
   await page.goto('/projects/claude-trading-desk/');
   await expect(page.getByRole('heading', { level: 1, name: 'Claude Trading Desk' })).toBeVisible();
-  await expect(page.locator('.cs-problem')).toContainText('Nothing here places a real order');
+  // It trades a real account, and says plainly that a person approves every order.
+  await expect(page.locator('.cs-problem')).toContainText('real money');
+  await expect(page.locator('.cs-problem')).toContainText('approve every order');
+  // The live site is behind a sign-in: no link out.
+  await expect(page.getByRole('link', { name: /visit the live site/i })).toHaveCount(0);
   await expect(page.locator('.cs-planned li').first()).toBeVisible();
   await expect(page.locator('.cs-roadmap')).toContainText('Planned');
 });

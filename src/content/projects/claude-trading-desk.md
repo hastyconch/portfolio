@@ -1,25 +1,31 @@
 ---
 title: Claude Trading Desk
-tagline: Claude agents research and stage ETF trades on paper, watched on a live trading-floor dashboard.
+tagline: Claude agents trade my real brokerage account. They research, decide and send each order to my phone for a one-tap approval.
 category: tool
 year: '2026'
-platforms: [Web dashboard]
-problem: I wanted to know whether Claude agents add anything to a simple portfolio, measured carefully and with no real money at risk. Nothing here places a real order, and the research found no reliable edge from LLM trading agents, so the benchmark is plain buy-and-hold.
+platforms: [Web dashboard, Brokerage account]
+problem: I wanted Claude to run part of my actual portfolio, not a simulation. The desk is connected to my Questrade account with real money in it. Each market day Claude agents read the market, decide whether to buy, sell or hold, and send the order to the account. Questrade requires a person to approve every order, so the final step is a tap on my phone.
 features:
-  - Three paper books run side by side, A a buy-and-hold benchmark, B rules only and C rules plus a Claude overlay, so "does Claude add anything?" is measured as C against B.
-  - Four agents, Scout, Strategist, Skeptic and Reporter. The Strategist proposes a trade or says no trade, and the Skeptic can veto it.
-  - A lab that replays historical days at adjustable speed and runs walk-forward tests, a locked out-of-sample window, a look-ahead check and a permutation test.
-  - A dashboard, the Floor, with the books, tape, decision ledger, risk panel and lab. It is desktop first, works on phones and has a demo mode on fixtures.
-  - The dashboard sits behind a password and the repository is private, so there is no public demo.
+  - Connected to my real Questrade account. A sync on my Mac reads balances, positions and fills every minute in market hours, and the desk plans from the account as it actually is.
+  - Claude makes the call. A Strategist agent (Opus) proposes a trade or says no trade, a Skeptic agent (Sonnet) can veto it, and a Scout reads the news and a Reporter writes up the day.
+  - Real orders, one tap. An approved decision goes to Questrade as a day limit order for whole shares, and I approve it in the Questrade app. The desk then tracks the order and records the fill.
+  - Runs itself every weekday. A morning check tests the engine, account data, prices and kill switch before the open, redeploys once if something is down, and opens an alert if it still fails.
+  - A trading-floor dashboard, the Floor, shows the real book, the decision ledger with each agent's reasoning, the risk panel and performance since the start.
+  - Two paper books, buy-and-hold and rules-only, run beside the real one so I can see whether Claude's decisions beat doing nothing.
+  - The dashboard sits behind a sign-in and the repository is private, so there is no public demo.
 planned:
-  - A read-only link to a brokerage account, in progress.
-  - A small real book where agents do everything except the final tap in the broker's phone app.
-  - A finance planner alongside the desk.
+  - A personal finance planner alongside the desk.
+  - Unattended execution with a broker that allows it, only after the go, hold and stop gates I set in advance are met.
 stack:
   - {
       layer: Engine,
       tech: 'Python 3.12 · FastAPI · SSE · SQLite',
       why: 'The engine runs in a Cloudflare Container and streams to the dashboard.',
+    }
+  - {
+      layer: Broker,
+      tech: 'Questrade MCP · Claude Code · desk-sync',
+      why: 'A small client on my Mac reads the account and sends each approved order through Questrade, so the broker sign-in never leaves my machine.',
     }
   - {
       layer: Dashboard,
@@ -33,8 +39,12 @@ stack:
     }
 engineering:
   - {
-      title: 'Safety lives in code, not in the model',
-      body: 'The model proposes. A deterministic risk engine and compliance gate check every order, against a whitelist, a price band, data freshness and position and loss limits. The kill switch is its own module and trips itself at a drawdown limit. Any error fails closed, with no order.',
+      title: 'Claude decides, code guards the money',
+      body: 'The agents make the decision. A deterministic risk engine then checks every order against a whitelist of ETFs, a price band, quote freshness, and position, turnover and loss limits. The kill switch is its own module and trips itself at a drawdown limit. Any error fails closed, with no order.',
+    }
+  - {
+      title: 'An order goes out exactly once',
+      body: 'A guard lets Claude Code make only one call, the order with exactly the arguments on its ticket, once. An unclear result is reported as "check the Questrade app" and never retried, and stale account data means no real orders that day.',
     }
   - {
       title: 'An append-only ledger',
