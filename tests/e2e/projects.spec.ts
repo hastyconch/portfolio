@@ -233,6 +233,8 @@ test('featured only with art', async ({ page }) => {
   await page.goto('/projects/claude-trading-desk/');
   await expect(page.locator('.cs-feat')).toHaveCount(0);
   await page.goto('/projects/greenhorn-quest/');
+  await expect(page.locator('.cs-feat')).toHaveCount(0);
+  await page.goto('/projects/gamedev-knowledge-base/');
   await expect(page.locator('.cs-feat')).toHaveCount(1);
 });
 

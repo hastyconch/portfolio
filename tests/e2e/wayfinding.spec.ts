@@ -421,9 +421,11 @@ test('header never scrolls the page', async ({ page }) => {
   await page.waitForTimeout(300);
   expect(await y()).toBe(2000);
 
-  // Shift+Tab from the page's content back into the header.
+  // Shift+Tab from the page's first control (the cover clip's button) back into the header.
   await page.evaluate(() =>
-    document.querySelector<HTMLElement>('main a[href]')!.focus({ preventScroll: true }),
+    document
+      .querySelector<HTMLElement>('main :is(a[href], button)')!
+      .focus({ preventScroll: true }),
   );
   for (let i = 0; i < 3; i++) {
     await page.keyboard.press('Shift+Tab');
