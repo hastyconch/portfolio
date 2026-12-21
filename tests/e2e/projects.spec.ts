@@ -134,7 +134,7 @@ test('projects is one pane', async ({ page, isMobile }) => {
   const head = await page.locator('#projects-h').boundingBox();
   const card = await page.locator('#rail > li').first().boundingBox();
   expect(head!.y).toBeGreaterThanOrEqual(60);
-  // From 1100px the first card is the feature tile, two rows tall: its screen starts in view.
+  // From 1100px the first grid row's art starts in view.
   const art = await page.locator('#rail > li').first().locator('.pc-art').boundingBox();
   expect(art!.y + Math.min(art!.height, 300)).toBeLessThanOrEqual(900);
   expect(card!.y).toBeLessThan(900);
@@ -165,9 +165,9 @@ test('card lines align', async ({ page, isMobile }) => {
   expect(Math.max(...all) - Math.min(...all), all.join(', ')).toBeLessThanOrEqual(1);
 });
 
-// Idea 3: from 1100px a 3-column grid, no arrows, the first project a 2 x 2 feature tile and the
-// other five filling the grid with no holes.
-test('wide screens get a grid with a feature tile', async ({ page, isMobile }) => {
+// From 1100px: a 3-column grid of equal tiles, no arrows, no feature tile. In each grid row the
+// cards' lines (title, button, platforms, stack rule) start at the same height.
+test('wide screens get an even, aligned grid', async ({ page, isMobile }) => {
   test.skip(!!isMobile, 'laptop layout');
   for (const width of [1100, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -176,66 +176,37 @@ test('wide screens get a grid with a feature tile', async ({ page, isMobile }) =
     const boxes = await page.locator('#rail > li').evaluateAll((els) =>
       els.map((e) => {
         const r = e.getBoundingClientRect();
-        return { x: r.x, y: r.y, w: r.width, h: r.height, id: e.className };
+        return { x: r.x, y: r.y, w: r.width };
       }),
     );
     expect(boxes).toHaveLength(6);
-    const [feat, ...rest] = boxes;
-    expect(feat.id).toContain('pc-feature');
-    const col = rest[0].w;
-    expect(feat.w, 'feature spans two columns').toBeGreaterThan(col * 1.9);
-    // two stacked tiles beside it, then a full row of three: flush on every edge
-    expect(Math.abs(rest[0].x - rest[1].x)).toBeLessThanOrEqual(1);
-    expect(Math.abs(feat.y - rest[0].y)).toBeLessThanOrEqual(1);
-    expect(
-      Math.abs(feat.y + feat.h - (rest[1].y + rest[1].h)),
-      'feature and stack end together',
-    ).toBeLessThanOrEqual(1);
-    const row = rest.slice(2);
-    expect(new Set(row.map((b) => Math.round(b.y))).size, 'last row is level').toBe(1);
-    expect(row.map((b) => Math.round(b.x))).toEqual(
-      [...row].map((b) => Math.round(b.x)).sort((a, b) => a - b),
-    );
-    const right = Math.max(...boxes.map((b) => b.x + b.w));
-    expect(Math.abs(row[2].x + row[2].w - right)).toBeLessThanOrEqual(1);
+    expect(new Set(boxes.map((b) => Math.round(b.w))).size, 'equal widths').toBe(1);
+    expect(new Set(boxes.map((b) => Math.round(b.x))).size, 'three columns').toBe(3);
+    expect(new Set(boxes.map((b) => Math.round(b.y))).size, 'two rows').toBe(2);
+    for (const sel of ['.pc-title', '.pc-live', '.pc-meta', '.pc-stack']) {
+      const tops = await page
+        .locator(`#rail > li ${sel}`)
+        .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+      for (const row of [tops.slice(0, 3), tops.slice(3)]) {
+        expect(Math.max(...row) - Math.min(...row), `${sel} level: ${row}`).toBeLessThanOrEqual(1);
+      }
+    }
     expect(
       await page.locator('#rail').evaluate((r) => r.scrollWidth <= r.clientWidth + 1),
       'no sideways scroll',
     ).toBe(true);
-    // one larger srcset step on the feature tile only
-    const widths = (sel: string) =>
-      page.locator(sel).evaluate((i) => (i.getAttribute('data-srcset') ?? '').match(/\d+w/g));
-    expect((await widths('#rail > li:first-child .pc-art img'))!.length).toBe(3);
-    expect((await widths('#rail > li:nth-child(2) .pc-art img'))!.length).toBe(2);
   }
   // below 1100px the arrows and the rail stay
   await page.setViewportSize({ width: 1000, height: 900 });
   await expect(page.locator('#projects .rail-btns')).toBeVisible();
 });
 
-// WO-029: "Featured" sits only on a card with real cover art.
-test('featured only with art', async ({ page }) => {
+// Nothing is featured: no "Featured" chip on a card or a case study.
+test('nothing is featured', async ({ page }) => {
   await page.goto('/');
-  const featured = page
-    .locator('#rail > li')
-    .filter({ has: page.locator('.pc-feat', { hasText: /^Featured$/ }) });
-  // The chip marks the feature tile (the first card by order), nothing else.
-  await expect(featured).toHaveCount(1);
-  await expect(featured.locator('.pc-link')).toHaveAttribute(
-    'href',
-    '/projects/gamedev-knowledge-base/',
-  );
-  for (const card of await featured.all()) {
-    await expect(card.locator('.pc-art img')).toHaveCount(1);
-    await expect(card.locator('.pa-mark')).toHaveCount(0);
-  }
-  // The case study's intro follows the same rule: no "Featured" over the title mark.
-  await page.goto('/projects/claude-trading-desk/');
-  await expect(page.locator('.cs-feat')).toHaveCount(0);
-  await page.goto('/projects/greenhorn-quest/');
-  await expect(page.locator('.cs-feat')).toHaveCount(0);
+  await expect(page.locator('#rail .pc-feat', { hasText: /^Featured$/ })).toHaveCount(0);
   await page.goto('/projects/gamedev-knowledge-base/');
-  await expect(page.locator('.cs-feat')).toHaveCount(1);
+  await expect(page.locator('.cs-feat')).toHaveCount(0);
 });
 
 // WO-029: on phones the rule under the Projects lead is inset to the gutter like the cards' rules.
