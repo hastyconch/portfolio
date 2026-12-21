@@ -157,13 +157,13 @@ test('resume pdf', async ({ page, request }) => {
   expect(res.headers()['content-type']).toContain('application/pdf');
   const body = await res.body();
   expect(body.subarray(0, 5).toString()).toBe('%PDF-');
-  // WO-026: two pages, tagged (structure and a marked-content flag), and titled.
+  // One page, tagged (structure and a marked-content flag), and titled.
   const pdf = body.toString('latin1');
-  expect(pdf.match(/\/Type\s*\/Page\b(?!s)/g) ?? [], 'pages').toHaveLength(2);
+  expect(pdf.match(/\/Type\s*\/Page\b(?!s)/g) ?? [], 'pages').toHaveLength(1);
   expect(pdf).toMatch(/\/Marked\s+true/);
   expect(pdf).toContain('/StructTreeRoot');
   expect(pdfValues(pdf, 'Title')).toContain('Nakul Iyer, Résumé');
-  // WO-030: the tag tree starts with H1 (the name), so "Résumé" is an H2 under it. A depth-first
+  // WO-030: the tag tree starts with H1 (the name), with the sections as H2 under it. A depth-first
   // walk from the StructTreeRoot over the structure elements' /K references.
   const objects = new Map(
     [...pdf.matchAll(/(?:^|\n)(\d+) 0 obj\s*([\s\S]*?)\nendobj/g)].map((m) => [m[1], m[2]]),
@@ -182,7 +182,7 @@ test('resume pdf', async ({ page, request }) => {
     headings.filter((h) => h === 'H1'),
     'one H1',
   ).toHaveLength(1);
-  expect(headings[1], 'then "Résumé"').toBe('H2');
+  expect(headings[1], 'then a section').toBe('H2');
 
   await page.goto('/work');
   const link = page.locator('#resume').getByRole('link', { name: 'Download résumé (PDF)' });
