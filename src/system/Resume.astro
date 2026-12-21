@@ -1,8 +1,8 @@
 ---
 // Résumé: a tinted header panel (summary, actions, key facts), then experience on a timeline
 // rail beside capabilities and education. Print-friendly.
-// WO-024: the download link serves /resume.pdf, generated from this section's print view by
-// factory/stations/resume-pdf.mjs (npm run resume:pdf).
+// The download link serves /resume.pdf, a one-page layout of its own made from the same content
+// by factory/stations/resume-pdf.mjs (npm run resume:pdf). "Print résumé" prints this section.
 // WO-026: the actions have their own row (Download is the primary button, Print a quieter text
 // button), and the print view fits on two Letter pages.
 // WO-030: "Download résumé (PDF)", and in print the name is the level-1 heading (so the PDF's tag
@@ -542,7 +542,7 @@ const FIRST = 3;
       text-indent: calc(var(--space-3) * -1);
     }
   }
-  /* WO-043: phone screens (print keeps the rules above, so the PDF is unchanged). A document
+  /* WO-043: phone screens (print keeps the rules above). A document
      for a phone: the title opens the tinted band (it still lands --rhythm-top under the header),
      the summary is body size, each role shows its first bullets, the bullets get the width, and
      each capability group is one inline run. */
@@ -710,7 +710,7 @@ const FIRST = 3;
   .cv-print-head {
     display: none;
   }
-  /* Paper (and the PDF): two Letter pages at the current content, nothing under 9pt. The name
+  /* Paper: two Letter pages at the current content, nothing under 9pt. The name
      leads, so the "Résumé" title is small, and the spacing is tighter than on screen. The panel
      and cards print flat (no backgrounds), the facts are in the print head, and the rail prints
      as a grey line. */
@@ -782,8 +782,10 @@ const FIRST = 3;
       display: block;
       color: var(--ln-ink-2);
     }
-    .cv-items li {
+    .cv-caps .cv-items li {
       display: inline;
+      padding-left: 0;
+      text-indent: 0;
     }
     .cv-items li:not(:last-child)::after {
       content: ', ';
