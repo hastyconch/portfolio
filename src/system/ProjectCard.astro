@@ -86,7 +86,7 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
               ? '(min-width: 900px) 110px, 49px'
               : frame === 'game' || frame === 'console'
                 ? '(min-width: 900px) 244px, 108px'
-                : '(min-width: 1100px) 390px, (min-width: 900px) 302px, 133px'
+                : '(min-width: 1100px) 300px, (min-width: 900px) 302px, 133px'
           }
           quality={70}
         />
@@ -545,7 +545,7 @@ const crop = cardCrop ? await getImage({ src: cardCrop, widths: [250, 375] }) : 
     }
   }
 
-  /* Wide laptops: the card sits in a 3-column grid of equal tiles. It keeps the subgrid from the
+  /* Wide laptops: the card sits in a 4-column grid of equal tiles. It keeps the subgrid from the
      rail, so in each row of the grid every card's title, kind, tagline, button, platforms and
      stack rule start at the same height. The space between grid rows is the card's own margin. */
   @media (min-width: 1100px) {

@@ -5,10 +5,12 @@ import { test, expect, type Page } from '@playwright/test';
 const CLIPS = [
   'gamedev-knowledge-base',
   'design-knowledge-base',
+  'agentic-dev-knowledge-base',
+  'claude-trading-desk',
   'greenhorn-quest',
+  'sleigh-far',
   'felt-and-tiles',
   'billable',
-  'claude-trading-desk',
 ];
 
 const clipRequests = (page: Page) => {

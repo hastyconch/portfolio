@@ -5,21 +5,26 @@ import { test, expect } from '@playwright/test';
 const CAPTURED = [
   'gamedev-knowledge-base',
   'design-knowledge-base',
+  'agentic-dev-knowledge-base',
   'greenhorn-quest',
+  'sleigh-far',
   'felt-and-tiles',
   'billable',
 ];
+// Grouped by kind: knowledge bases, then the trading desk, then the games.
 const ORDER = [
   'gamedev-knowledge-base',
   'design-knowledge-base',
+  'agentic-dev-knowledge-base',
+  'claude-trading-desk',
   'greenhorn-quest',
+  'sleigh-far',
   'felt-and-tiles',
   'billable',
-  'claude-trading-desk',
 ];
 
 test.describe('projects show real screens', () => {
-  test('the rail lists the six projects in order, each with a screen or a title mark', async ({
+  test('the rail lists the eight projects in order, each with a screen or a title mark', async ({
     page,
   }) => {
     await page.goto('/');
@@ -35,20 +40,29 @@ test.describe('projects show real screens', () => {
     }
     // The trading desk's dashboard is behind a password: its card shows the demo-mode screen,
     // labelled as demo data.
-    await expect(cards.last().locator('.pc-feat')).toHaveText('Demo data');
+    await expect(cards.nth(ORDER.indexOf('claude-trading-desk')).locator('.pc-feat')).toHaveText(
+      'Demo data',
+    );
     await expect(page.locator('#rail')).not.toContainText(/coming|placeholder/i);
   });
 
   test('live sites link out; the trading desk shows no live link', async ({ page }) => {
     await page.goto('/');
     const live = page.locator('#rail .pc-live a[target=_blank]');
-    await expect(live).toHaveText([/Open it/, /Open it/, /Play it/, /Play it/]);
+    await expect(live).toHaveText([
+      /Open it/,
+      /Open it/,
+      /Open it/,
+      /Play it/,
+      /Play it/,
+      /Play it/,
+    ]);
     // Every card has a button: cards without a live site point at their case study.
     await expect(page.locator('#rail .pc-live a:not([target])')).toHaveText([
-      /Play a room/,
       /See how it works/,
+      /Play a room/,
     ]);
-    await expect(page.locator('#rail .pc-live a')).toHaveCount(6);
+    await expect(page.locator('#rail .pc-live a')).toHaveCount(ORDER.length);
     for (const a of await live.all()) {
       await expect(a).toHaveAttribute('href', /^https:\/\/[a-z-]+\.pages\.dev$/);
       await expect(a).toHaveAttribute('target', '_blank');
@@ -56,9 +70,11 @@ test.describe('projects show real screens', () => {
     }
     for (const slug of [
       'greenhorn-quest',
+      'sleigh-far',
       'felt-and-tiles',
       'gamedev-knowledge-base',
       'design-knowledge-base',
+      'agentic-dev-knowledge-base',
     ]) {
       await page.goto(`/projects/${slug}/`);
       await expect(page.locator('.cs-cta-a')).toHaveText(
@@ -165,7 +181,7 @@ test('card lines align', async ({ page, isMobile }) => {
   expect(Math.max(...all) - Math.min(...all), all.join(', ')).toBeLessThanOrEqual(1);
 });
 
-// From 1100px: a 3-column grid of equal tiles, no arrows, no feature tile. In each grid row the
+// From 1100px: a 4-column grid of equal tiles, no arrows, no feature tile. In each grid row the
 // cards' lines (title, button, platforms, stack rule) start at the same height.
 test('wide screens get an even, aligned grid', async ({ page, isMobile }) => {
   test.skip(!!isMobile, 'laptop layout');
@@ -179,15 +195,15 @@ test('wide screens get an even, aligned grid', async ({ page, isMobile }) => {
         return { x: r.x, y: r.y, w: r.width };
       }),
     );
-    expect(boxes).toHaveLength(6);
+    expect(boxes).toHaveLength(ORDER.length);
     expect(new Set(boxes.map((b) => Math.round(b.w))).size, 'equal widths').toBe(1);
-    expect(new Set(boxes.map((b) => Math.round(b.x))).size, 'three columns').toBe(3);
+    expect(new Set(boxes.map((b) => Math.round(b.x))).size, 'four columns').toBe(4);
     expect(new Set(boxes.map((b) => Math.round(b.y))).size, 'two rows').toBe(2);
     for (const sel of ['.pc-title', '.pc-live', '.pc-meta', '.pc-stack']) {
       const tops = await page
         .locator(`#rail > li ${sel}`)
         .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
-      for (const row of [tops.slice(0, 3), tops.slice(3)]) {
+      for (const row of [tops.slice(0, 4), tops.slice(4)]) {
         expect(Math.max(...row) - Math.min(...row), `${sel} level: ${row}`).toBeLessThanOrEqual(1);
       }
     }
@@ -314,7 +330,7 @@ test('projects rail keeps its place', async ({ page, isMobile }) => {
   const rail = page.locator('#rail');
   const fwd = page.getByRole('button', { name: 'Scroll projects forward' });
   await fwd.click();
-  const card = page.locator('#rail .pc-link').nth(5);
+  const card = page.locator('#rail .pc-link').last();
   await card.scrollIntoViewIfNeeded();
   const left = await rail.evaluate((r) => r.scrollLeft);
   expect(left).toBeGreaterThan(0);
@@ -358,7 +374,7 @@ test('the trading desk case study is honest about what it is', async ({ page }) 
 // Greenhorn Quest is 3D art in the game bezel: framed like Billable, never pixelated.
 test('greenhorn quest is framed as a console, without pixel-art rendering', async ({ page }) => {
   await page.goto('/');
-  const card = page.locator('#rail > li').nth(2);
+  const card = page.locator('#rail > li').nth(ORDER.indexOf('greenhorn-quest'));
   await expect(card.locator('.pc-art')).toHaveClass(/pa-console/);
   await page.goto('/projects/greenhorn-quest/');
   const img = page.locator('.cs-hero .pa-dev img:not(.cc-media)');
