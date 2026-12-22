@@ -129,10 +129,10 @@ test('project switcher', async ({ page, isMobile }) => {
   );
   await expect(marked).toHaveText('Projects');
   if (!isMobile) {
-    await expect(
-      page.getByRole('link', { name: 'Next project: Claude Trading Desk' }),
-    ).toBeVisible();
-    await expect(crumbs(page).locator('.np-count')).toHaveText(`5 / ${projects}`);
+    // Billable is the last project: it steps back to Felt & Tiles and has nothing after it.
+    await expect(page.getByRole('link', { name: 'Previous project: Felt & Tiles' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Next project: / })).toHaveCount(0);
+    await expect(crumbs(page).locator('.np-count')).toHaveText(`${projects} / ${projects}`);
   }
 
   const trigger = crumbs(page).getByRole('button', { name: 'Billable., switch project' });
@@ -228,7 +228,7 @@ test('phone crumb', async ({ page, isMobile }) => {
       .map((el) => el.textContent!.trim()),
   );
   // At 600px and under, only "Projects" and the count show: the title is the h1 below, so nothing truncates.
-  expect(shown).toEqual(['Projects', `4 / ${projects}`]);
+  expect(shown).toEqual(['Projects', `7 / ${projects}`]);
   await expect(crumbs(page).locator('.np-count')).toBeVisible();
   await expect(crumbs(page).locator('.np-arrow').first()).toBeHidden();
   const bar = await page.locator('.np-bar').boundingBox();
