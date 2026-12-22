@@ -90,7 +90,7 @@ stats:
   - { value: '8', label: 'enemy types' }
 demo: billable
 accent: '#2f7d32'
-order: 5
+order: 8
 featured: false
 status: ready
 ---

@@ -1,8 +1,9 @@
 ---
 // Projects: things I've built on my own time. Phones: a vertical list. 900 to 1099px: a horizontal
 // rail of cards (scroll-snap; arrow buttons scroll it, and it scrolls natively too). From 1100px:
-// a 3-column grid of equal tiles with no arrows; each card subgrids into its grid row, so the
-// lines of every card in a row sit level.
+// a 4-column grid of equal tiles with no arrows; each card subgrids into its grid row, so the
+// lines of every card in a row sit level. The order groups them by kind: the knowledge bases and
+// the trading desk fill the first row, the four games the second.
 import type { Project } from '../lib/content';
 import ProjectCard from './ProjectCard.astro';
 import SideHead from './SideHead.astro';
@@ -18,7 +19,7 @@ const { projects } = Astro.props;
     <SideHead
       title="Projects"
       id="projects-h"
-      lead="Games, tools and knowledge bases I've built on my own time, with AI. Each one has a case study: the problem, what it does today and the stack, and a link to the live site where there is one."
+      lead="Knowledge bases, tools and games I've built on my own time, with AI. Each one has a case study: the problem, what it does today and the stack, and a link to the live site where there is one."
     >
       <div class="rail-btns">
         <button type="button" class="rail-btn" data-rail="-1" aria-controls="rail">
@@ -184,7 +185,7 @@ const { projects } = Astro.props;
     }
   }
 
-  /* Wide laptops: no rail. Three equal columns; each card spans seven rows (art, title, kind,
+  /* Wide laptops: no rail. Four equal columns; each card spans seven rows (art, title, kind,
      tagline, button, platforms, stack) and subgrids into them (ProjectCard). */
   @media (min-width: 1100px) {
     .rail-btns {
@@ -196,7 +197,7 @@ const { projects } = Astro.props;
     .rail {
       grid-auto-flow: row;
       grid-auto-columns: auto;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       grid-template-rows: none;
       grid-auto-rows: auto;
       gap: 0 var(--space-6);

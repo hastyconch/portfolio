@@ -91,7 +91,7 @@ stats:
   - { value: '4', label: 'orders a day, at most' }
 demo: none
 accent: '#0f4c4d'
-order: 6
+order: 4
 featured: false
 status: ready
 ---

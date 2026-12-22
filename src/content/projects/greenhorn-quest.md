@@ -87,7 +87,7 @@ stats:
   - { value: '114', label: 'merged pull requests' }
 demo: none
 accent: '#2d6a4f'
-order: 3
+order: 5
 featured: false
 status: ready
 ---

@@ -136,12 +136,16 @@ export function resumeHtml(root, title) {
   .group li { line-height: 1.46; color: var(--ink-2); }
 
   /* Projects: a tinted band closes the page, each project under its own colour */
-  .projects { background: var(--tint); padding: 0.16in var(--pad) 0.24in; }
+  .projects { background: var(--tint); padding: 0.13in var(--pad) 0.17in; }
   .projects h2 { border: 0; padding: 0; }
-  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8pt 0.24in; }
-  .grid li { border-top: 3pt solid var(--ac); padding-top: 4.5pt; }
-  .grid h3 { font-size: 10.4pt; color: var(--ac); }
-  .grid p { margin-top: 1pt; font-size: 8.8pt; line-height: 1.32; color: var(--ink-2); }
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5pt 0.2in; }
+  .grid li {
+    border-top: 3pt solid var(--ac); padding-top: 3.5pt;
+    /* title and tagline take shared rows, so every tagline in a row starts level */
+    display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0;
+  }
+  .grid h3 { text-wrap: balance; font-size: 10.2pt; line-height: 1.2; color: var(--ac); }
+  .grid p { margin-top: 1pt; font-size: 8.8pt; line-height: 1.28; color: var(--ink-2); }
 </style>
 </head>
 <body>
