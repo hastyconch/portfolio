@@ -7,8 +7,8 @@ platforms: [Web]
 live: https://design-knowledge-base.pages.dev
 problem: Interfaces built by AI agents tend to look the same. I distilled thirteen open-source design skills, specs and component libraries into one map I can brief an agent from, review work against and use to fix anything that looks generic.
 features:
-  - 'A companion site with interactive views: a tell spotter, detector rules, a troubleshooter, a motion lab and checklists.'
-  - An anti-slop catalogue of tells, with the rules that detect them.
+  - 'A companion site that opens on a test bench: switch the signs of AI-made design on and off in a sample screen, and a linter shows which rules fire.'
+  - A catalogue of 91 tells and 151 detector rules. The bench checks 87 of the rules live.
   - Principles for what makes a design not look AI-made, for taste and art direction, and for briefing agents.
   - Foundations for typography, colour, layout and spacing, motion, surfaces and depth, copy and voice, and accessibility.
   - Playbooks for a new-UI kickoff and a review checklist, and templates for a design brief and a DESIGN.md file.
@@ -35,7 +35,7 @@ engineering:
     }
 clip:
   src: /clips/design-knowledge-base.webp
-  alt: 'The Design KB bench: Fix all drops the sample from 23 rules firing to 2, then switching tells back on (a purple to blue gradient, gradient text, crushed tracking) sets rules firing again.'
+  alt: 'The Design KB bench: Fix all drops the sample from 23 rules firing to none, then switching tells back on (a purple to blue gradient, gradient text, crushed tracking) sets rules firing again.'
 cover:
   frame: browser
   backdrop: '#1d4e89'
@@ -59,6 +59,8 @@ gallery:
       }
 stats:
   - { value: '13', label: 'open-source design sources distilled into one map' }
+  - { value: '91', label: 'tells that make a page look AI-made' }
+  - { value: '151', label: 'detector rules, each with a threshold' }
 demo: none
 accent: '#1d4e89'
 order: 2
