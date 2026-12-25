@@ -1,16 +1,17 @@
 ---
-title: Sleigh Far
+title: Nakullion
 tagline: A Christmas party game where the rarer your answer, the farther your Santa flies.
 category: game
 year: '2026'
 platforms: [Web, Phones, Big screen]
-live: https://sleigh-far.pages.dev
-problem: I wanted a game that a whole Christmas party could play together, with nothing to install and nobody sitting out. One laptop or TV shows the flight and everyone joins on their own phone. Each question asks you to name something, and the answers nobody else thought of fly the farthest.
+live: https://nakullion.pages.dev
+problem: I wanted a game that a whole Christmas party could play together, with nothing to install and nobody sitting out. One laptop or TV shows the flight and everyone joins on their own phone. Each question asks you to name something, and the rarest answers fly the farthest.
 features:
-  - One flight from Toronto to the North Pole in ten questions, with up to 80 players in a room.
+  - One flight from Toronto to the North Pole, with up to 80 players in a room. The host picks 10 or 20 questions.
   - Join by scanning a code or typing four letters. There is no app and no account.
   - A solo mode for one player, with the same rules and the same flight.
-  - Spelling mistakes are fixed or queried, so a typo doesn't cost you the round.
+  - Distance depends on how rare an answer really is as well as how many people in the room gave it, so a joke word can't win every question.
+  - Different spellings and wordings count as one answer. The game fixes or asks about typos, and shows you what it changed.
   - A podium, awards and a flight log of every answer you gave at the end.
 stack:
   - {
@@ -44,41 +45,41 @@ engineering:
     }
   - {
       title: 'AI with a deadline',
-      body: 'The judge gets two and a half seconds per answer. What a player types is treated as data, and the judge is told to reject any answer that tries to give it instructions.',
+      body: 'The judge gets three and a half seconds per answer. What a player types is treated as data, and the judge is told to reject any answer that tries to give it instructions.',
     }
 clip:
-  src: /clips/sleigh-far.webp
-  alt: 'The big screen in a game of 43: for "Name an animal that could pull a sleigh", the Santas fly out by distance, rare answers are called out and the leaderboard appears.'
+  src: /clips/nakullion.webp
+  alt: 'The big screen in a game of 43: for "Name a hot drink", the Santas fly out by distance, then the most common answer and the farthest one are called out.'
 cover:
   frame: console
   backdrop: '#22386b'
-  image: ../../assets/projects/sleigh-far/01-title.webp
-  alt: 'The Sleigh Far title screen: Santa in a purple turban rides a teal sleigh pulled by a curly-haired dog over a snowy Toronto at night.'
+  image: ../../assets/projects/nakullion/01-title.webp
+  alt: 'The Nakullion title screen: Santa in a purple turban rides a teal sleigh pulled by a curly-haired dog over a snowy Toronto at night.'
 gallery:
   title: 'Screens'
   intro: 'Captured from the game running on my laptop, with simulated players.'
   items:
     - {
-        image: ../../assets/projects/sleigh-far/02-question.webp,
-        alt: 'The big screen during a question, "Name a Canadian company or brand", with a timer and rows of named Santas over Toronto. The ones still thinking are faded.',
+        image: ../../assets/projects/nakullion/02-question.webp,
+        alt: 'The big screen during a question, "Name a hot drink", with a timer and rows of named Santas over Toronto. The ones still thinking are faded.',
         caption: 'The big screen: Santas light up as their players lock in.',
         shape: wide,
       }
     - {
-        image: ../../assets/projects/sleigh-far/03-results.webp,
-        alt: 'The results of "Name an animal you would see at a zoo": Santas spread out by distance, with bear the most common answer and jerboa the farthest at 1,000 km.',
+        image: ../../assets/projects/nakullion/03-results.webp,
+        alt: 'The results of "Name something you would find at a house party": Santas spread out by distance, with snacks the most common answer and a mechanical bull the farthest at 1,000 km.',
         caption: 'The reveal: common answers stay close, rare ones fly.',
         shape: wide,
       }
     - {
-        image: ../../assets/projects/sleigh-far/04-phones.webp,
-        alt: 'Two phone screens: typing "Leafcutter ant" as an answer, then the result, plus 1,000 km because only one player said it.',
+        image: ../../assets/projects/nakullion/04-phones.webp,
+        alt: 'Two phone screens: typing "Plastic covered sofa" as an answer, then the result, plus 1,000 km because only one player said it.',
         caption: 'On a phone: one answer, then how far it took you.',
         shape: wide,
       }
 stats:
   - { value: '80', label: 'players in a room, at most' }
-  - { value: '10', label: 'questions in a flight' }
+  - { value: '10 or 20', label: 'questions in a flight' }
   - { value: '1,000 km', label: 'for the rarest answers' }
 demo: none
 accent: '#22386b'

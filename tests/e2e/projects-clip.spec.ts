@@ -8,7 +8,7 @@ const CLIPS = [
   'agentic-dev-knowledge-base',
   'claude-trading-desk',
   'greenhorn-quest',
-  'sleigh-far',
+  'nakullion',
   'felt-and-tiles',
   'billable',
 ];

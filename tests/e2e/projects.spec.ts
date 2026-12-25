@@ -7,7 +7,7 @@ const CAPTURED = [
   'design-knowledge-base',
   'agentic-dev-knowledge-base',
   'greenhorn-quest',
-  'sleigh-far',
+  'nakullion',
   'felt-and-tiles',
   'billable',
 ];
@@ -18,7 +18,7 @@ const ORDER = [
   'agentic-dev-knowledge-base',
   'claude-trading-desk',
   'greenhorn-quest',
-  'sleigh-far',
+  'nakullion',
   'felt-and-tiles',
   'billable',
 ];
@@ -70,7 +70,7 @@ test.describe('projects show real screens', () => {
     }
     for (const slug of [
       'greenhorn-quest',
-      'sleigh-far',
+      'nakullion',
       'felt-and-tiles',
       'gamedev-knowledge-base',
       'design-knowledge-base',

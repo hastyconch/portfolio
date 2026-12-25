@@ -6,9 +6,9 @@ year: '2026'
 platforms: [Web dashboard, Brokerage account]
 problem: I wanted Claude to run part of my actual portfolio, not a simulation. The desk is connected to my Questrade account with real money in it. Each market day Claude agents read the market, decide whether to buy, sell or hold, and send the order to the account. Questrade requires a person to approve every order, so the final step is a tap on my phone.
 features:
-  - Claude makes the call. A Strategist agent (Opus) proposes a trade or says no trade, a Skeptic agent (Sonnet) can veto it, and a Scout reads the news and a Reporter writes up the day.
+  - Claude makes the call. A Strategist agent (Opus) proposes a trade or says no trade, and a Skeptic agent (Sonnet) can veto it. The Scout and Reporter roles run on fixed rules for now.
   - Real orders, one tap. An approved decision goes to Questrade as a day limit order for whole shares, and I approve it in the Questrade app. The desk then tracks the order and records the fill.
-  - Runs itself every weekday. A morning check tests the engine, account data, prices and kill switch before the open, redeploys once if something is down, and opens an alert if it still fails.
+  - Runs itself every weekday. A morning check tests the engine, account data, prices and kill switch before the open, redeploys once if something is down, and opens an alert if it still fails. A Cloudflare schedule starts it.
   - Connected to my real Questrade account. A sync on my Mac reads balances, positions and fills every minute in market hours, and the desk plans from the account as it actually is.
   - A trading-floor dashboard, the Floor, shows the real book, the decision ledger with each agent's reasoning, the risk panel and performance since the start.
   - Two paper books, buy-and-hold and rules-only, run beside the real one so I can see whether Claude's decisions beat doing nothing.
@@ -34,8 +34,8 @@ stack:
     }
   - {
       layer: Agents,
-      tech: 'Claude (Haiku, Opus, Sonnet)',
-      why: 'Cheaper models read the news and write the report; the strongest proposes trades and a middle model plays skeptic.',
+      tech: 'Claude (Opus, Sonnet)',
+      why: 'The strongest model proposes trades and a cheaper one argues against them.',
     }
 engineering:
   - {
@@ -44,7 +44,7 @@ engineering:
     }
   - {
       title: 'An order goes out exactly once',
-      body: 'A guard lets Claude Code make only one call, the order with exactly the arguments on its ticket, once. An unclear result is reported as "check the Questrade app" and never retried, and stale account data means no real orders that day.',
+      body: 'A guard lets Claude Code make only one call, the order with exactly the arguments on its ticket, once. An unclear result is reported as "check the Questrade app" and never retried, and stale account data means no real orders that day. If the engine restarts partway through a day, it finishes that day from the ledger instead of starting over.',
     }
   - {
       title: 'An append-only ledger',
@@ -80,13 +80,13 @@ gallery:
         shape: wide,
       }
 flow:
-  - Scout reads the news
+  - Scout sums up the prices
   - Strategist proposes a trade
   - Skeptic can veto it
   - Risk engine checks the order
   - I approve it on my phone
 stats:
-  - { value: '4', label: 'Claude agents on the desk' }
+  - { value: '2', label: 'Claude agents: one proposes, one can veto' }
   - { value: '1 tap', label: 'to approve each real order' }
   - { value: '4', label: 'orders a day, at most' }
 demo: none
